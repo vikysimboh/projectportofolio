@@ -4,7 +4,8 @@
 //
 // Dua mode jawaban:
 //   1. AI  : bila environment variable PACKET_API_KEY tersedia, pertanyaan
-//            dijawab model DeepSeek-V4.1-Flash lewat API Packet.ai
+//            dijawab model DeepSeek-V4.1-Flash (ID API:
+//            nvidia-deepseek-v4-1-flash-nvfp4) lewat API Packet.ai
 //            (OpenAI-compatible) dengan konteks data toko dari database.
 //            Bila hanya SAMUDRA_API_KEY yang tersedia, dipakai model
 //            deepseek-v4.1-flash:free lewat API Samudra sebagai fallback.
@@ -23,7 +24,10 @@ const WHATSAPP_SHORT = "https://wa.me/6281358785835";
 const SAMUDRA_BASE_URL = "https://inference.samudracorp.web.id/v1";
 const SAMUDRA_MODEL = "deepseek-v4.1-flash:free";
 const PACKET_BASE_URL = "https://api.packet.ai/v1";
-const PACKET_MODEL = "DeepSeek-V4.1-Flash-NVFP4";
+// ID model di API Packet.ai (dari GET /v1/models) memakai awalan vendor
+// huruf kecil — nama tampil "DeepSeek-V4.1-Flash-NVFP4" di dashboard
+// menghasilkan HTTP 404 bila dipakai di /chat/completions.
+const PACKET_MODEL = "nvidia-deepseek-v4-1-flash-nvfp4";
 const CHAT_TIMEOUT_MS = 20000;
 const MAX_MESSAGE_CHARS = 500;
 const MAX_AI_REPLY_CHARS = 1500;

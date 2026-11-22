@@ -154,7 +154,7 @@ test("mode AI memakai Packet.ai bila PACKET_API_KEY tersedia (fetch di-stub)", a
   assert.equal(result.source, "ai");
   assert.equal(result.reply, "Halo dari Packet!");
   assert.equal(calledUrl, "https://api.packet.ai/v1/chat/completions");
-  assert.equal(calledBody.model, "DeepSeek-V4.1-Flash-NVFP4");
+  assert.equal(calledBody.model, "nvidia-deepseek-v4-1-flash-nvfp4");
 });
 
 test("mode AI memakai Packet.ai bila kedua kunci tersedia (Packet diutamakan)", async (t) => {
