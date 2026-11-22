@@ -635,8 +635,9 @@ function createAppServer(options = {}) {
 
       // Chatbot Asisten TokoPintar — endpoint publik (tanpa login) untuk
       // widget chat di landing page. Kunci LLM dibaca dari env var
-      // SAMUDRA_API_KEY oleh chatbot.js; tanpa kunci, chatbot menjawab
-      // dari knowledge base database.
+      // PACKET_API_KEY (diutamakan) atau SAMUDRA_API_KEY (fallback) oleh
+      // chatbot.js; tanpa kunci, chatbot menjawab dari knowledge base
+      // database.
       if (pathname === "/api/chat") {
         if (method !== "POST") throw new HttpError(405, "Metode tidak diizinkan.");
         const body = await readBody(request);

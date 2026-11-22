@@ -3,22 +3,27 @@
 // Asisten TokoPintar — chatbot untuk kontak bantuan di landing page.
 //
 // Dua mode jawaban:
-//   1. AI  : bila environment variable SAMUDRA_API_KEY tersedia, pertanyaan
-//            dijawab model deepseek-v4.1-flash:free lewat API Samudra
+//   1. AI  : bila environment variable PACKET_API_KEY tersedia, pertanyaan
+//            dijawab model DeepSeek-V4.1-Flash lewat API Packet.ai
 //            (OpenAI-compatible) dengan konteks data toko dari database.
+//            Bila hanya SAMUDRA_API_KEY yang tersedia, dipakai model
+//            deepseek-v4.1-flash:free lewat API Samudra sebagai fallback.
 //   2. KB  : bila tidak ada kunci (atau panggilan LLM gagal/timeout),
 //            pertanyaan dijawab dari pencocokan kata kunci + data ASLI
 //            dari database (harga, stok, produk terlaris, kategori).
 // Bila tidak ada yang cocok, balasan fallback mengarahkan ke WhatsApp.
 //
-// Kunci LLM HANYA dibaca dari process.env.SAMUDRA_API_KEY. Jangan pernah
-// menulis API key di file ini atau di repo.
+// Kunci LLM HANYA dibaca dari process.env.PACKET_API_KEY (diutamakan) atau
+// process.env.SAMUDRA_API_KEY (fallback). Jangan pernah menulis API key
+// di file ini atau di repo.
 
 const WHATSAPP_URL =
   "https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar";
 const WHATSAPP_SHORT = "https://wa.me/6281358785835";
 const SAMUDRA_BASE_URL = "https://inference.samudracorp.web.id/v1";
 const SAMUDRA_MODEL = "deepseek-v4.1-flash:free";
+const PACKET_BASE_URL = "https://api.packet.ai/v1";
+const PACKET_MODEL = "DeepSeek-V4.1-Flash-NVFP4";
 const CHAT_TIMEOUT_MS = 20000;
 const MAX_MESSAGE_CHARS = 500;
 const MAX_AI_REPLY_CHARS = 1500;
@@ -258,7 +263,11 @@ function buildAiContext(topProducts) {
 }
 
 async function answerFromAi(pool, message) {
-  const apiKey = process.env.SAMUDRA_API_KEY;
+  // Packet.ai diutamakan (gratis s.d. 16 Des 2026); Samudra sebagai fallback.
+  const packetKey = process.env.PACKET_API_KEY;
+  const apiKey = packetKey || process.env.SAMUDRA_API_KEY;
+  const baseUrl = packetKey ? PACKET_BASE_URL : SAMUDRA_BASE_URL;
+  const model = packetKey ? PACKET_MODEL : SAMUDRA_MODEL;
   if (!apiKey || typeof fetch !== "function") return null;
   let topProducts = [];
   try {
@@ -269,14 +278,14 @@ async function answerFromAi(pool, message) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
   try {
-    const response = await fetch(SAMUDRA_BASE_URL + "/chat/completions", {
+    const response = await fetch(baseUrl + "/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + apiKey,
       },
       body: JSON.stringify({
-        model: SAMUDRA_MODEL,
+        model,
         temperature: 0.3,
         max_tokens: 500,
         messages: [
@@ -287,7 +296,7 @@ async function answerFromAi(pool, message) {
       signal: controller.signal,
     });
     if (!response.ok) {
-      console.error("Chatbot: Samudra mengembalikan HTTP " + response.status);
+      console.error("Chatbot: LLM mengembalikan HTTP " + response.status);
       return null;
     }
     const data = await response.json();
@@ -297,7 +306,7 @@ async function answerFromAi(pool, message) {
     if (!reply) return null;
     return { reply: reply.slice(0, MAX_AI_REPLY_CHARS), source: "ai" };
   } catch (error) {
-    console.error("Chatbot: panggilan Samudra gagal:", error.message);
+    console.error("Chatbot: panggilan LLM gagal:", error.message);
     return null;
   } finally {
     clearTimeout(timer);
@@ -344,6 +353,7 @@ module.exports = {
   WHATSAPP_URL,
   WHATSAPP_SHORT,
   SAMUDRA_MODEL,
+  PACKET_MODEL,
   MAX_MESSAGE_CHARS,
   FALLBACK_REPLY,
 };

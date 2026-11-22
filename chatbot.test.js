@@ -127,6 +127,62 @@ test("mode AI dipakai bila kunci tersedia (fetch di-stub)", async (t) => {
   assert.equal(result.reply, "Halo! Ada yang bisa saya bantu?");
 });
 
+test("mode AI memakai Packet.ai bila PACKET_API_KEY tersedia (fetch di-stub)", async (t) => {
+  const originalFetch = global.fetch;
+  const originalPacketKey = process.env.PACKET_API_KEY;
+  const originalSamudraKey = process.env.SAMUDRA_API_KEY;
+  process.env.PACKET_API_KEY = "dummy-packet-key-untuk-tes";
+  delete process.env.SAMUDRA_API_KEY;
+  let calledUrl = "";
+  let calledBody = null;
+  global.fetch = async (url, options) => {
+    calledUrl = url;
+    calledBody = JSON.parse(options.body);
+    return {
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: "Halo dari Packet!" } }] }),
+    };
+  };
+  t.after(() => {
+    global.fetch = originalFetch;
+    if (originalPacketKey === undefined) delete process.env.PACKET_API_KEY;
+    else process.env.PACKET_API_KEY = originalPacketKey;
+    if (originalSamudraKey === undefined) delete process.env.SAMUDRA_API_KEY;
+    else process.env.SAMUDRA_API_KEY = originalSamudraKey;
+  });
+  const result = await answerChat(makeMockPool(), "Halo");
+  assert.equal(result.source, "ai");
+  assert.equal(result.reply, "Halo dari Packet!");
+  assert.equal(calledUrl, "https://api.packet.ai/v1/chat/completions");
+  assert.equal(calledBody.model, "DeepSeek-V4.1-Flash-NVFP4");
+});
+
+test("mode AI memakai Packet.ai bila kedua kunci tersedia (Packet diutamakan)", async (t) => {
+  const originalFetch = global.fetch;
+  const originalPacketKey = process.env.PACKET_API_KEY;
+  const originalSamudraKey = process.env.SAMUDRA_API_KEY;
+  process.env.PACKET_API_KEY = "dummy-packet-key-untuk-tes";
+  process.env.SAMUDRA_API_KEY = "dummy-samudra-key-untuk-tes";
+  let calledUrl = "";
+  global.fetch = async (url) => {
+    calledUrl = url;
+    return {
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: "Halo!" } }] }),
+    };
+  };
+  t.after(() => {
+    global.fetch = originalFetch;
+    if (originalPacketKey === undefined) delete process.env.PACKET_API_KEY;
+    else process.env.PACKET_API_KEY = originalPacketKey;
+    if (originalSamudraKey === undefined) delete process.env.SAMUDRA_API_KEY;
+    else process.env.SAMUDRA_API_KEY = originalSamudraKey;
+  });
+  const result = await answerChat(makeMockPool(), "Halo");
+  assert.equal(result.source, "ai");
+  assert.equal(calledUrl, "https://api.packet.ai/v1/chat/completions");
+});
+
 test("LLM gagal -> jatuh ke mode KB", async (t) => {
   const originalFetch = global.fetch;
   const originalKey = process.env.SAMUDRA_API_KEY;
