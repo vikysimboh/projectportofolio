@@ -12,127 +12,154 @@
 <meta property="og:description" content="Tiga proyek: TokoPintar (POS), Analisis Risiko Kredit & Deteksi Fraud, Network Infrastruktur (Kantor 10 Lantai)." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Manrope:wght@400..800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-/* Hallmark v2.0.0 · theme: custom — satu aksen cyan di OLED gelap · deal: manual */
-/* Critique: gradien violet-cyan dihapus; baris peran dipecah jadi 3 chip; eyebrow dihapus; label kartu sentence case. */
+/* Hallmark v2.0.0 · theme: console (graphite) · deal: by request */
+/* Critique: aksen lama dihapus total; amber untuk aksi orang, cool blue untuk angka instrumen; angka ukur pakai Atkinson Hyperlegible Mono; panel garis tipis, tanpa shadow/glow. */
 :root {
-  --bg: #000000;
-  --surface: rgba(255, 255, 255, 0.06);
-  --surface-2: rgba(255, 255, 255, 0.09);
-  --surface-3: rgba(255, 255, 255, 0.04);
-  --line: rgba(255, 255, 255, 0.14);
-  --ink: #f8fafc;
-  --muted: #cbd5e1;
-  --accent: #22d3ee;
-  --accent-hover: #67e8f9;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --accent-line: rgba(34, 211, 238, 0.35);
-  --on-accent: #062a33;
-  --focus: #22d3ee;
-  --font-sans: "DM Sans", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-paper: oklch(17% 0.008 250); --color-paper-2: oklch(21% 0.009 250); --color-paper-3: oklch(13.5% 0.007 250);
+  --color-ink: oklch(95% 0.005 250); --color-ink-2: oklch(83% 0.008 250); --color-muted: oklch(71% 0.01 250);
+  --color-rule: oklch(31% 0.01 250); --color-rule-2: oklch(42% 0.012 250);
+  --color-accent: oklch(82% 0.15 80); --color-accent-ink: oklch(18% 0.04 75); --color-accent-soft: oklch(29% 0.05 80); --color-focus: oklch(82% 0.15 80);
+  --color-cool: oklch(77% 0.12 245); --color-cool-soft: oklch(29% 0.05 245);
+  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
+  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --radius-card: 10px; --radius-pill: 6px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.03em; --display-weight: 500;
 }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
-a { color: var(--accent); }
+a { color: var(--color-accent); }
 a:focus-visible, button:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
 header { padding: 48px 0 8px; }
-h1 { font-size: clamp(32px, 4.5vw, 44px); line-height: 1.15; margin: 0 0 14px; font-weight: 800; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.5vw, 44px);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  margin: 0 0 14px;
+  font-weight: var(--display-weight);
+}
 .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .roles span {
+  font-family: var(--font-display);
   font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
 }
-.lead { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0 0 18px; }
+.lead { color: var(--color-ink-2); font-size: 17px; max-width: 680px; margin: 0 0 18px; }
 .contacts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 32px; }
 .contacts a {
-  color: var(--ink);
+  color: var(--color-ink);
   text-decoration: none;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 999px;
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  border-radius: var(--radius-pill);
   padding: 11px 18px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   transition: background-color .15s ease, border-color .15s ease;
 }
-.contacts a:hover { background: var(--surface-2); border-color: var(--accent); }
+.contacts a:hover { background: var(--color-paper-3); border-color: var(--color-accent); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 .card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
   padding: 26px 24px 24px;
   display: flex;
   flex-direction: column;
-  transition: border-color .2s ease, transform .2s ease;
+  transition: border-color .2s ease;
 }
-.card:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+.card:hover { border-color: var(--color-rule-2); }
 .tag {
   align-self: flex-start;
+  font-family: var(--font-display);
   font-size: 13px;
-  font-weight: 700;
-  color: var(--on-accent);
-  background: var(--accent);
-  border-radius: 999px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
   padding: 5px 12px;
 }
-.card h2 { font-size: 23px; line-height: 1.3; margin: 16px 0 8px; }
-.card p { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+.card h2 {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--display-weight);
+  margin: 16px 0 8px;
+}
+.card p { color: var(--color-muted); margin: 0 0 14px; font-size: 15px; }
 .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .stats span {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  background: var(--surface-3);
-  border-radius: 999px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-3);
+  border-radius: var(--radius-pill);
   padding: 4px 10px;
 }
-.tech { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
-.tech b { color: var(--ink); }
+.stats .fig {
+  font-family: var(--font-outlier);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-cool);
+}
+.tech { font-size: 13px; color: var(--color-muted); margin: 0 0 20px; }
+.tech b { color: var(--color-ink); font-weight: 500; }
 .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
 .btn {
   display: inline-block;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 12px 20px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   transition: background-color .15s ease, border-color .15s ease;
 }
-.btn:hover { background: var(--accent-hover); }
+.btn:hover { background: var(--color-accent-soft); color: var(--color-accent); border: var(--rule-hair) solid var(--color-accent); }
 .btn.ghost {
   background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule);
 }
-.btn.ghost:hover { border-color: var(--accent); background: var(--surface); }
-.note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.btn.ghost:hover { border-color: var(--color-accent); background: var(--color-paper-3); color: var(--color-ink); }
+.note { color: var(--color-muted); font-size: 13px; margin-top: 8px; }
+.note .fig {
+  font-family: var(--font-outlier);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-cool);
+}
 footer {
   margin-top: 44px;
   padding-top: 20px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-muted);
   font-size: 14px;
   display: flex;
   flex-wrap: wrap;
@@ -142,7 +169,7 @@ footer {
 }
 footer p { margin: 0; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-footer a { color: var(--ink); }
+footer a { color: var(--color-ink); }
 @media (max-width: 560px) {
   header { padding-top: 36px; }
   .card { padding: 22px 18px 20px; }
@@ -176,7 +203,7 @@ footer a { color: var(--ink); }
       <h2>TokoPintar — Sistem Kasir (POS)</h2>
       <p>Sistem kasir/POS modern untuk UMKM: kelola produk, transaksi cepat, stok otomatis, laporan harian, dan chatbot asisten toko berbasis AI.</p>
       <div class="stats">
-        <span>1.000 produk</span>
+        <span><span class="fig">1.000</span> produk</span>
         <span>Login Admin / Kasir</span>
         <span>Chatbot AI</span>
       </div>
@@ -194,9 +221,9 @@ footer a { color: var(--ink); }
       <h2>Analisis Risiko Kredit &amp; Deteksi Fraud</h2>
       <p>Portofolio analisis data perbankan: pemodelan risiko kredit dan deteksi fraud kartu kredit, lengkap dengan uji fairness dan dashboard interaktif 3 halaman.</p>
       <div class="stats">
-        <span>3 dataset</span>
-        <span>ROC-AUC 0,81</span>
-        <span>PR-AUC 0,80</span>
+        <span><span class="fig">3</span> dataset</span>
+        <span>ROC-AUC <span class="fig">0,81</span></span>
+        <span>PR-AUC <span class="fig">0,80</span></span>
       </div>
       <p class="tech"><b>Teknologi:</b> Python, scikit-learn, pandas, GitHub Pages</p>
       <div class="links">
@@ -211,16 +238,16 @@ footer a { color: var(--ink); }
       <h2>Network Infrastruktur</h2>
       <p>Perancangan jaringan enterprise untuk gedung 10 lantai + lobi: 736 titik jaringan, 500–600 pengguna, Wi-Fi 6E, firewall HA, dua ISP fiber, lengkap dengan BoQ dan estimasi biaya.</p>
       <div class="stats">
-        <span>736 titik jaringan</span>
-        <span>Uptime 99,9%</span>
-        <span>BoQ 50 item</span>
+        <span><span class="fig">736</span> titik jaringan</span>
+        <span>Uptime <span class="fig">99,9%</span></span>
+        <span>BoQ <span class="fig">50</span> item</span>
       </div>
       <p class="tech"><b>Teknologi:</b> Ubiquiti UniFi, Palo Alto, Cisco, MikroTik</p>
       <div class="links">
         <a class="btn" href="/portofolio/desain-jaringan-kantor-10-lantai.html" target="_blank" rel="noopener">Buka Web Interaktif</a>
         <a class="btn ghost" href="/portofolio/desain-jaringan-kantor-10-lantai.pdf" target="_blank" rel="noopener">Buka Dokumen (PDF)</a>
       </div>
-      <p class="note">Dokumen 30 halaman (English), CAPEX Rp4,755 miliar.</p>
+      <p class="note">Dokumen 30 halaman (English), CAPEX <span class="fig">Rp4,755 miliar</span>.</p>
     </article>
   </main>
 
