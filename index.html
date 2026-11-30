@@ -12,21 +12,21 @@
 <meta property="og:description" content="Tiga proyek: TokoPintar (POS), Analisis Risiko Kredit & Deteksi Fraud, Network Infrastruktur (Kantor 10 Lantai)." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@87.5..112.5,400..700&display=swap" rel="stylesheet" />
 <style>
-/* Hallmark v2.0.0 · theme: console (graphite) · deal: by request */
-/* Critique: aksen lama dihapus total; amber untuk aksi orang, cool blue untuk angka instrumen; angka ukur pakai Atkinson Hyperlegible Mono; panel garis tipis, tanpa shadow/glow. */
+/* Hallmark v2.0.0 · theme: terminal · deal: by request */
+/* Critique: satu hue fosfor hijau; semua huruf Martian Mono (lebar 87.5-112.5); permukaan kotak 1px, tanpa glow/scanline; angka ukur lebar dan ringan. */
 :root {
-  --color-paper: oklch(17% 0.008 250); --color-paper-2: oklch(21% 0.009 250); --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250); --color-ink-2: oklch(83% 0.008 250); --color-muted: oklch(71% 0.01 250);
-  --color-rule: oklch(31% 0.01 250); --color-rule-2: oklch(42% 0.012 250);
-  --color-accent: oklch(82% 0.15 80); --color-accent-ink: oklch(18% 0.04 75); --color-accent-soft: oklch(29% 0.05 80); --color-focus: oklch(82% 0.15 80);
-  --color-cool: oklch(77% 0.12 245); --color-cool-soft: oklch(29% 0.05 245);
-  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
-  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-pill: 6px; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.03em; --display-weight: 500;
+  --color-paper: oklch(12.5% 0.012 150); --color-paper-2: oklch(16% 0.016 150); --color-paper-3: oklch(20.5% 0.022 150);
+  --color-ink: oklch(94% 0.03 140); --color-ink-2: oklch(82% 0.05 142); --color-muted: oklch(64% 0.06 145);
+  --color-rule: oklch(27% 0.028 148); --color-rule-2: oklch(38% 0.045 146);
+  --color-accent: oklch(87% 0.2 142); --color-accent-ink: oklch(14% 0.02 150); --color-focus: oklch(87% 0.2 142);
+  --color-accent-wash: oklch(23% 0.06 145);
+  --glyph-0: oklch(30% 0.06 146); --glyph-1: oklch(38% 0.08 145); --glyph-2: oklch(47% 0.11 144); --glyph-3: oklch(57% 0.14 143);
+  --glyph-4: oklch(67% 0.17 142); --glyph-5: oklch(77% 0.19 142); --glyph-6: oklch(86% 0.2 141); --glyph-7: oklch(94% 0.12 138);
+  --font-display: "Martian Mono", ui-monospace, monospace; --font-body: var(--font-display); --font-outlier: var(--font-display);
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em; --display-weight: 500; --stretch-display: 112.5%; --stretch-body: 87.5%;
 }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -35,8 +35,9 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
+  font-stretch: var(--stretch-body);
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.65;
 }
 a { color: var(--color-accent); }
 a:focus-visible, button:focus-visible {
@@ -47,8 +48,9 @@ a:focus-visible, button:focus-visible {
 header { padding: 48px 0 8px; }
 h1 {
   font-family: var(--font-display);
-  font-size: clamp(32px, 4.5vw, 44px);
-  line-height: 1.05;
+  font-stretch: var(--stretch-display);
+  font-size: clamp(28px, 4.5vw, 52px);
+  line-height: 1.12;
   letter-spacing: var(--tracking-display);
   margin: 0 0 14px;
   font-weight: var(--display-weight);
@@ -56,6 +58,7 @@ h1 {
 .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .roles span {
   font-family: var(--font-display);
+  font-stretch: var(--stretch-body);
   font-size: 14px;
   font-weight: 500;
   color: var(--color-ink-2);
@@ -64,7 +67,7 @@ h1 {
   border-radius: var(--radius-pill);
   padding: 8px 14px;
 }
-.lead { color: var(--color-ink-2); font-size: 17px; max-width: 680px; margin: 0 0 18px; }
+.lead { color: var(--color-ink-2); font-size: 16px; max-width: 680px; margin: 0 0 18px; }
 .contacts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 32px; }
 .contacts a {
   color: var(--color-ink);
@@ -86,12 +89,13 @@ h1 {
   padding: 26px 24px 24px;
   display: flex;
   flex-direction: column;
-  transition: border-color .2s ease;
+  transition: border-color .2s ease, background-color .2s ease;
 }
-.card:hover { border-color: var(--color-rule-2); }
+.card:hover { border-color: var(--color-rule-2); background: var(--color-paper-3); }
 .tag {
   align-self: flex-start;
   font-family: var(--font-display);
+  font-stretch: var(--stretch-body);
   font-size: 13px;
   font-weight: 500;
   color: var(--color-ink-2);
@@ -102,8 +106,9 @@ h1 {
 }
 .card h2 {
   font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
   font-size: 23px;
-  line-height: 1.05;
+  line-height: 1.12;
   letter-spacing: var(--tracking-display);
   font-weight: var(--display-weight);
   margin: 16px 0 8px;
@@ -121,10 +126,11 @@ h1 {
 }
 .stats .fig {
   font-family: var(--font-outlier);
-  font-size: 14px;
-  font-weight: 500;
+  font-stretch: var(--stretch-display);
+  font-size: 15px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--color-cool);
+  color: var(--color-ink);
 }
 .tech { font-size: 13px; color: var(--color-muted); margin: 0 0 20px; }
 .tech b { color: var(--color-ink); font-weight: 500; }
@@ -140,7 +146,7 @@ h1 {
   color: var(--color-accent-ink);
   transition: background-color .15s ease, border-color .15s ease;
 }
-.btn:hover { background: var(--color-accent-soft); color: var(--color-accent); border: var(--rule-hair) solid var(--color-accent); }
+.btn:hover { background: var(--color-accent-wash); color: var(--color-accent); border: var(--rule-hair) solid var(--color-accent); }
 .btn.ghost {
   background: transparent;
   color: var(--color-ink);
@@ -150,10 +156,11 @@ h1 {
 .note { color: var(--color-muted); font-size: 13px; margin-top: 8px; }
 .note .fig {
   font-family: var(--font-outlier);
-  font-size: 14px;
-  font-weight: 500;
+  font-stretch: var(--stretch-display);
+  font-size: 15px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--color-cool);
+  color: var(--color-ink);
 }
 footer {
   margin-top: 44px;
