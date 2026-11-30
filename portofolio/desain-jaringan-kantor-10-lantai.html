@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>10-Story Office Network Portfolio — Live Monitoring Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f5f2;
+    --bg-soft:#eceee9;
+    --surface:#ffffff;
+    --surface-2:#f8f9f6;
+    --ink:#17201c;
+    --ink-2:#43514a;
+    --ink-3:#6b7a71;
+    --line:#d8ddd4;
+    --line-strong:#bcc5b8;
+    --accent:#0e6b4f;
+    --accent-ink:#0a4f3a;
+    --accent-soft:#e0efe7;
+    --amber:#b45309;
+    --amber-soft:#fdf0dc;
+    --red:#b42318;
+    --red-soft:#fdecea;
+    --blue:#1d5fae;
+    --blue-soft:#e3edf9;
+    --chart-grid:#dde3da;
+    --shadow:0 1px 2px rgba(23,32,28,.06),0 8px 24px -12px rgba(23,32,28,.18);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101512;
+      --bg-soft:#161c18;
+      --surface:#1a211c;
+      --surface-2:#1f2821;
+      --ink:#e8ede8;
+      --ink-2:#b7c2b8;
+      --ink-3:#8a978c;
+      --line:#2e3a31;
+      --line-strong:#415144;
+      --accent:#3ecf9a;
+      --accent-ink:#7fe3bb;
+      --accent-soft:#173528;
+      --amber:#f0b45a;
+      --amber-soft:#3a2c12;
+      --red:#ff8a7a;
+      --red-soft:#3d1d18;
+      --blue:#7db4f0;
+      --blue-soft:#1b2f47;
+      --chart-grid:#2a352c;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -12px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--accent-ink)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  @media (max-width:560px){ .wrap{padding:0 14px} }
+
+  /* ---------- Hero ---------- */
+  .hero{border-bottom:1px solid var(--line);background:var(--surface)}
+  .hero-inner{padding:34px 0 26px}
+  .hero-top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+  .hero h1{font-size:clamp(26px,4.4vw,40px);line-height:1.12;margin:0 0 10px;font-weight:700;letter-spacing:-.01em;max-width:20ch}
+  .hero .lede{margin:0;color:var(--ink-2);max-width:62ch;font-size:clamp(15px,2vw,17px)}
+  .live-badge{
+    display:inline-flex;align-items:center;gap:8px;flex:none;
+    border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;
+    font-size:13px;font-weight:600;background:var(--surface-2)
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+  .dot.pulse{animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(20,160,110,.35)}50%{box-shadow:0 0 0 6px rgba(20,160,110,0)}}
+  @media (prefers-reduced-motion: reduce){ .dot.pulse{animation:none} }
+  .dot.warn{background:var(--amber)} .dot.down{background:var(--red)}
+
+  .stat-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:24px}
+  .stat{background:var(--surface);padding:14px 16px}
+  .stat b{display:block;font-size:24px;line-height:1.1;font-weight:700}
+  .stat span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px;line-height:1.35}
+  @media (max-width:900px){ .stat-strip{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:480px){ .stat-strip{grid-template-columns:repeat(2,1fr)} .stat b{font-size:20px} }
+
+  /* ---------- Nav ---------- */
+  .subnav{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line)}
+  .subnav-inner{display:flex;gap:4px;flex-wrap:wrap;padding:8px 0}
+  .subnav-inner::-webkit-scrollbar{display:none}
+  .subnav a{
+    flex:none;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:600;
+    padding:9px 13px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center;
+  }
+  .subnav a:hover{background:var(--bg-soft);color:var(--ink)}
+
+  section.block{padding:38px 0 8px}
+  .sec-head{margin-bottom:18px}
+  .sec-head h2{font-size:clamp(21px,3vw,27px);margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{margin:0;color:var(--ink-2);max-width:74ch}
+  .sec-num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent-ink);font-weight:600;display:block;margin-bottom:4px}
+
+  /* ---------- Dashboard ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:980px){ .kpi-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:460px){ .kpi-grid{grid-template-columns:1fr 1fr;gap:10px} }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .kpi{padding:16px 18px}
+  .kpi .label{font-size:12.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+  .kpi .value{font-size:30px;font-weight:700;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi .value small{font-size:15px;font-weight:600;color:var(--ink-2)}
+  .kpi .sub{font-size:13px;color:var(--ink-2)}
+  .kpi .sub.bad{color:var(--red);font-weight:600}
+  .kpi .sub.warn{color:var(--amber);font-weight:600}
+  .meter{height:7px;border-radius:99px;background:var(--bg-soft);margin-top:10px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .8s ease}
+  .meter i.hot{background:var(--amber)} .meter i.crit{background:var(--red)}
+
+  .dash-grid{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:980px){ .dash-grid{grid-template-columns:1fr} }
+  .panel{padding:18px}
+  .panel h3{margin:0 0 4px;font-size:16px;font-weight:700}
+  .panel .hint{font-size:13px;color:var(--ink-3);margin:0 0 12px}
+  .chart-box{position:relative}
+  canvas.chart{width:100%;height:230px;display:block}
+  canvas.chart.tall{height:260px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  .dev-list{display:flex;flex-direction:column;gap:0}
+  .dev{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+  .dev:last-child{border-bottom:none}
+  .dev .name{font-weight:600;font-size:14.5px}
+  .dev .detail{font-size:12.5px;color:var(--ink-3)}
+  .dev .right{margin-left:auto;text-align:right;flex:none}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .pill.ok{background:var(--accent-soft);color:var(--accent-ink)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+  .pill.down{background:var(--red-soft);color:var(--red)}
+  .pill.idle{background:var(--bg-soft);color:var(--ink-3)}
+
+  .failover{margin-top:14px}
+  .failover .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .btn{
+    appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:44px;
+  }
+  .btn:hover{background:var(--bg-soft)}
+  .btn.danger{border-color:var(--red);color:var(--red)}
+  .btn.danger[aria-pressed="true"]{background:var(--red);color:#fff}
+  .btn.recover{border-color:var(--accent);color:var(--accent-ink)}
+  .btn.recover[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .failover-status{margin-top:12px;font-size:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .failover-status strong{font-weight:700}
+
+  .log{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.7;max-height:264px;overflow-y:auto;padding-right:4px}
+  .log .t{color:var(--ink-3)}
+  .log .sev-info{color:var(--blue)} .log .sev-ok{color:var(--accent-ink)} .log .sev-warn{color:var(--amber)} .log .sev-crit{color:var(--red);font-weight:600}
+  .log div{border-bottom:1px dashed var(--line);padding:3px 0}
+  .log div:last-child{border-bottom:none}
+
+  /* ---------- Topology / floors ---------- */
+  .topo-grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+  @media (max-width:900px){ .topo-grid{grid-template-columns:1fr} }
+  .building{display:flex;flex-direction:column;gap:6px}
+  .floor-btn{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+    background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;
+    font:inherit;color:var(--ink);min-height:48px;
+  }
+  .floor-btn:hover{border-color:var(--line-strong)}
+  .floor-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .floor-btn .fl{font-weight:700;font-size:15px}
+  .floor-btn .fm{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-family:"IBM Plex Mono",monospace}
+  .floor-btn .dot{width:8px;height:8px}
+  .floor-detail h3{margin:0 0 2px;font-size:19px}
+  .floor-detail .sub{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+  .kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  @media (max-width:640px){ .kv-grid{grid-template-columns:repeat(2,1fr)} }
+  .kv{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .kv b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+  .kv span{font-size:12.5px;color:var(--ink-3)}
+  .mini-table{width:100%;border-collapse:collapse;font-size:14px}
+  .mini-table th,.mini-table td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .mini-table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600}
+  .mini-table tr:last-child td{border-bottom:none}
+
+  /* ---------- Generic tables ---------- */
+  .table-card{overflow:hidden}
+  table.data{width:100%;border-collapse:collapse;font-size:14.5px}
+  table.data th,table.data td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  table.data thead th{background:var(--surface-2);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);font-weight:700;white-space:nowrap}
+  table.data tbody tr:last-child td{border-bottom:none}
+  table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.data tr.total td{font-weight:700;background:var(--surface-2);border-top:2px solid var(--line-strong)}
+  @media (max-width:680px){
+    table.data thead{display:none}
+    table.data,table.data tbody,table.data tr,table.data td{display:block;width:100%}
+    table.data tr{padding:10px 14px;border-bottom:1px solid var(--line)}
+    table.data td{border:none;padding:3px 0}
+    table.data td::before{content:attr(data-label);display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600}
+    table.data td.num{text-align:left}
+    table.data tr.total td{background:transparent}
+  }
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  .toolbar input[type="search"]{
+    font:inherit;font-size:14.5px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:8px;
+    background:var(--surface);color:var(--ink);min-width:min(320px,100%);flex:1;max-width:420px;min-height:44px;
+  }
+  .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden}
+  .seg button{
+    appearance:none;border:none;background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;font-weight:600;
+    padding:10px 16px;cursor:pointer;min-height:44px;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .count-note{font-size:13px;color:var(--ink-3)}
+
+  /* ---------- Two-col content ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:900px){ .cols{grid-template-columns:1fr} }
+  .prose-card{padding:20px}
+  .prose-card h3{margin:0 0 8px;font-size:16.5px}
+  .prose-card p{margin:0 0 10px;color:var(--ink-2);font-size:14.5px}
+  .prose-card p:last-child{margin-bottom:0}
+  .prose-card ul{margin:6px 0 0;padding-left:20px;color:var(--ink-2);font-size:14.5px}
+  .prose-card li{margin-bottom:5px}
+  .formula{
+    font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;line-height:1.7;color:var(--ink);
+  }
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:5px;background:var(--amber-soft);color:var(--amber);vertical-align:2px}
+
+  /* ---------- Gantt ---------- */
+  .gantt{padding:20px}
+  .g-row{display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .g-row:last-child{border-bottom:none}
+  .g-row .g-name{font-size:14px;font-weight:600}
+  .g-row .g-name small{display:block;font-weight:400;color:var(--ink-3);font-size:12.5px}
+  .g-track{position:relative;height:22px;background:var(--bg-soft);border-radius:6px}
+  .g-bar{position:absolute;top:3px;height:16px;border-radius:4px;background:var(--accent)}
+  .g-bar.alt{background:var(--blue)} .g-bar.warn{background:var(--amber)}
+  .g-scale{display:grid;grid-template-columns:210px 1fr;gap:14px;font-size:12px;color:var(--ink-3);padding-bottom:8px}
+  .g-scale .ticks{position:relative;height:16px}
+  .g-scale .ticks span{position:absolute;transform:translateX(-50%)}
+  @media (max-width:640px){
+    .g-row,.g-scale{grid-template-columns:120px 1fr;gap:10px}
+    .g-row .g-name{font-size:13px}
+  }
+
+  /* ---------- Cost bars ---------- */
+  .cost-row{display:grid;grid-template-columns:230px 1fr 110px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .cost-row:last-child{border-bottom:none}
+  .cost-row .bar{height:14px;background:var(--bg-soft);border-radius:4px;overflow:hidden}
+  .cost-row .bar i{display:block;height:100%;background:var(--accent)}
+  .cost-row .amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media (max-width:640px){ .cost-row{grid-template-columns:1fr 90px} .cost-row .bar{display:none} }
+
+  .check-list{list-style:none;margin:0;padding:0}
+  .check-list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
+  .check-list li:last-child{border-bottom:none}
+  .check-list .ck{flex:none;width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:1px}
+  .check-list b{color:var(--ink)}
+
+  footer{margin-top:44px;border-top:1px solid var(--line);background:var(--surface)}
+  footer .wrap{padding-top:26px;padding-bottom:34px}
+  footer p{color:var(--ink-2);font-size:14px;max-width:80ch}
+  .exec{background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .exec h3{margin:0 0 8px;font-size:17px}
+  .exec p{margin:0 0 8px;color:var(--ink);font-size:14.5px}
+  .exec p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-top">
+      <div>
+        <h1>10-Story Office Network — Design, BoQ &amp; Live Monitoring</h1>
+        <p class="lede">Portfolio of a 10-story office building network project for 500 users (growing to 600): <strong>Collapsed Core</strong> architecture, 2× redundant L3 core switches, Palo Alto HA, 46 VLANs, 44 UniFi Wi-Fi 6E APs, dual ISPs at 500 + 300 Mbps, and a 99.9% uptime target. The dashboard below simulates live monitoring of this network.</p>
+      </div>
+      <div class="live-badge" id="liveBadge"><span class="dot pulse" id="liveDot"></span><span id="liveText">LIVE · Monitoring simulation active</span></div>
+    </div>
+    <div class="stat-strip" role="list" aria-label="Key project figures">
+      <div class="stat" role="listitem"><b>736</b><span>Network drops (700 floors + 12 lobby + 24 MDF)</span></div>
+      <div class="stat" role="listitem"><b>1,672</b><span>IP endpoints today · 1,988 by year 3</span></div>
+      <div class="stat" role="listitem"><b>46</b><span>VLANs — user, VoIP, Wi-Fi, CCTV, guest, server, management</span></div>
+      <div class="stat" role="listitem"><b>44</b><span>UniFi U6 Enterprise access points (Wi-Fi 6E)</span></div>
+      <div class="stat" role="listitem"><b>800 Mbps</b><span>Dual-ISP aggregate · calculated peak 690 Mbps (86%)</span></div>
+      <div class="stat" role="listitem"><b>99.9%</b><span>Uptime target · max. downtime 8.76 hours/year</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="Page navigation">
+  <div class="wrap subnav-inner">
+    <a href="#dashboard">Live Dashboard</a>
+    <a href="#n8n">n8n Automation</a>
+    <a href="#topologi">Topology &amp; Floors</a>
+    <a href="#desain">Architecture Design</a>
+    <a href="#vlan">VLAN &amp; IP</a>
+    <a href="#boq">BoQ</a>
+    <a href="#implementasi">Implementation</a>
+    <a href="#biaya">Cost &amp; Risk</a>
+    <a href="#lab">Virtual Lab</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="block" id="dashboard">
+    <div class="sec-head">
+      <span class="sec-num">DASHBOARD</span>
+      <h2>Network Monitoring — Live</h2>
+      <p>A NOC simulation of this design: WAN/LAN traffic, HA firewall status, core, per-floor IDFs, APs, and CCTV are updated every 2 seconds following an office busy-hour profile (peak 10:00–11:00). Use the failover simulator to see how the redundancy behaves.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card kpi">
+        <div class="label">WAN Traffic (Dual ISP)</div>
+        <div class="value"><span id="kpiWan">—</span> <small>/ 800 Mbps</small></div>
+        <div class="sub" id="kpiWanSub">Loading…</div>
+        <div class="meter"><i id="kpiWanBar" style="width:0%"></i></div>
+      </div>
+      <div class="card kpi">
+        <div class="label">LAN Aggregate to Core</div>
+        <div class="value"><span id="kpiLan">—</span> <small>Gbps</small></div>
+        <div class="sub" id="kpiLanSub">10 floors + servers · 40 Gbps core capacity</div>
+        <div class="meter"><i id="kpiLanBar" style="width:0%"></i></div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Active Wi-Fi Clients</div>
+        <div class="value"><span id="kpiWifi">—</span></div>
+        <div class="sub" id="kpiWifiSub">44 APs online · SSIDs KANTOR-STAFF &amp; KANTOR-GUEST</div>
+        <div class="meter"><i id="kpiWifiBar" style="width:0%"></i></div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Monitoring Session Uptime</div>
+        <div class="value mono" id="kpiUptime" style="font-size:26px">00:00:00</div>
+        <div class="sub">Design SLA 99.9% · <span id="kpiClock" class="mono">—</span> WIB</div>
+        <div class="meter"><i style="width:99.9%"></i></div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card panel">
+        <h3>Internet Traffic — ISP 1 (500 Mbps) &amp; ISP 2 (300 Mbps)</h3>
+        <p class="hint">Rolling chart of the last 2 minutes. Dashed line = total capacity of 800 Mbps. When one ISP fails, traffic is rerouted automatically by Palo Alto (PBF/ECMP).</p>
+        <div class="chart-box"><canvas class="chart tall" id="wanChart" aria-label="Live WAN traffic chart"></canvas></div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>ISP 1 — <b class="mono" id="lgIsp1">—</b></span>
+          <span><i style="background:var(--blue)"></i>ISP 2 — <b class="mono" id="lgIsp2">—</b></span>
+          <span><i style="background:var(--amber)"></i>Dashed line: total capacity 800 Mbps</span>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h3>Core Device Status</h3>
+        <p class="hint">MDF Floor 1 · updated together with the chart</p>
+        <div class="dev-list" id="devList"></div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card panel failover">
+        <h3>Failover &amp; Redundancy Simulator</h3>
+        <p class="hint">Test the Stage 5.4.5 scenarios right in the dashboard: take down an ISP, the active firewall, or a core switch — then restore it. Every event is recorded in the event log.</p>
+        <div class="btn-row">
+          <button class="btn danger" id="btnIsp1" aria-pressed="false">Take Down ISP 1 (500 Mbps)</button>
+          <button class="btn danger" id="btnFw" aria-pressed="false">Take Down Active Firewall</button>
+          <button class="btn danger" id="btnCore" aria-pressed="false">Take Down Core 1</button>
+          <button class="btn recover" id="btnUps" aria-pressed="false">Test MDF UPS (cut mains power)</button>
+        </div>
+        <div class="failover-status" id="failoverStatus"><strong>Normal condition.</strong> All redundant paths on standby: active-active dual ISP, firewall HA <span class="mono">&lt;10 s</span>, dual-core MLAG, 2×10 Gbps LACP floor uplinks.</div>
+      </div>
+
+      <div class="card panel">
+        <h3>Event Log (Syslog)</h3>
+        <p class="hint">Aggregated Palo Alto, Core, Access, and UniFi logs to the VLAN 20 syslog server</p>
+        <div class="log" id="eventLog" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="dash-grid" id="n8n">
+      <div class="card panel">
+        <h3>n8n Automation — Alerts &amp; Reports</h3>
+        <p class="hint">Automation layer for this dashboard: n8n receives webhooks from the failover simulator / Zabbix and dispatches alerts plus the daily health report.</p>
+        <div class="dev-list">
+          <div class="dev"><div><div class="name">n8n Server</div><div class="detail mono">http://localhost:5678 · health check GET /healthz</div></div><div class="right"><span class="pill idle" id="n8nStatus">CHECKING…</span></div></div>
+          <div class="dev"><div><div class="name">01 · ISP Failover Alert</div><div class="detail">Webhook POST /webhook/net-alert → WhatsApp/Telegram alert + Google Sheets log + dashboard status set to Degraded</div></div><div class="right" id="wf1Status"><span class="pill idle">STANDBY</span></div></div>
+          <div class="dev"><div><div class="name">02 · Daily Health Report — 07:00 WITA</div><div class="detail">Schedule trigger → Zabbix API summary (hosts, problems, latency, ISP throughput) → Telegram + email to IT</div></div><div class="right" id="wf2Status"><span class="pill ok">SUCCESS · today 07:00</span></div></div>
+          <div class="dev"><div><div class="name">03 · UPS / AP Down Ticket</div><div class="detail">Webhook POST /webhook/device-down → if the UPS is on battery or an AP is down &gt;5 min, create a ticket + alert the on-call engineer</div></div><div class="right" id="wf3Status"><span class="pill idle">STANDBY</span></div></div>
+        </div>
+        <div class="btn-row" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">
+          <button class="btn recover" id="btnN8nTest">Send Test Alert</button>
+          <button class="btn" id="btnN8nCheck">Recheck n8n Status</button>
+          <a class="btn" href="http://localhost:5678" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open n8n Editor ↗</a>
+        </div>
+        <p class="hint" style="margin-top:12px;margin-bottom:0">The production workflows are real, importable files — <span class="mono">network-lab-10-lantai/n8n/01-isp-failover-alert.json</span>, <span class="mono">02-daily-health-report.json</span>, and <span class="mono">03-ups-ap-down-ticket.json</span>. Import them in n8n (Workflows → Import from File) at <a href="http://localhost:5678" target="_blank" rel="noopener">http://localhost:5678</a>, set the Telegram / Zabbix API / Google Sheets credentials, then activate each workflow. The status above is checked live from this browser against your local n8n: if n8n is not running it shows OFFLINE, and test alerts are then recorded in the webhook log only.</p>
+      </div>
+
+      <div class="card panel">
+        <h3>n8n Webhook Log</h3>
+        <p class="hint">Events dispatched to n8n from this dashboard — failover events are forwarded automatically</p>
+        <div class="log" id="n8nLog" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TOPOLOGI ============ -->
+  <section class="block" id="topologi">
+    <div class="sec-head">
+      <span class="sec-num">STAGE 2 &amp; 4 · TOPOLOGY</span>
+      <h2>Topology &amp; Per-Floor Detail</h2>
+      <p>Traffic flow: <span class="mono">2 ISPs → Palo Alto HA → 2× Core (Collapsed Core, MDF Fl.1) → 10 IDFs → endpoints</span>. Each IDF connects to both cores with 2×10 Gbps LACP over 12-core OS2 fiber. Click a floor to see its VLANs, switches, PoE, and endpoints. Floor status follows the failover simulator in the dashboard.</p>
+    </div>
+    <div class="topo-grid">
+      <div class="building" id="buildingList" role="group" aria-label="Select floor"></div>
+      <div class="card panel floor-detail" id="floorDetail"></div>
+    </div>
+  </section>
+
+  <!-- ============ DESAIN ============ -->
+  <section class="block" id="desain">
+    <div class="sec-head">
+      <span class="sec-num">STAGE 1 &amp; 2 · ARCHITECTURE DESIGN</span>
+      <h2>Design Decisions &amp; Their Calculations</h2>
+      <p>Every decision below is derived from requirements calculations — not vendor assumptions. Assumptions used are marked explicitly.</p>
+    </div>
+
+    <div class="cols">
+      <div class="card prose-card">
+        <h3>Why Collapsed Core, not 3-Tier?</h3>
+        <p>For 500–600 users in a single building, a separate Distribution layer is not worth its cost. The distribution functions (inter-VLAN routing, aggregation, policy) are merged into 2× L3 core switches in the MDF working as a redundant pair.</p>
+        <ul>
+          <li><b>Saves 30–40%</b> — no 2× distribution switches, licenses, or extra fiber.</li>
+          <li><b>Lower latency</b> — 2 hops (Access → Core → Firewall) vs 3 hops.</li>
+          <li><b>Full redundancy retained</b> — every IDF is dual-homed to Core 1 and Core 2 (MLAG).</li>
+          <li><b>Simple operations</b> — faster troubleshooting for a small IT team.</li>
+        </ul>
+      </div>
+      <div class="card prose-card">
+        <h3>WAN Bandwidth Calculation</h3>
+        <div class="formula">B_total = Σ ( N × b × k )
+Profile/active user = 0.6×1 + 0.3×3 + 0.1×8 = 2.3 Mbps
+Current peak    = 500 users × 60% × 2.3 = 690 Mbps
+Year-3 peak     = 600 users × 60% × 2.3 = 828 Mbps
+ISP capacity    = 500 + 300 = 800 Mbps → 86% utilization</div>
+        <p><b>Conclusion:</b> 800 Mbps is enough today but tight. QoS and traffic shaping are mandatory, and the primary ISP is planned to rise to 1 Gbps in Years 2–3 because the Year-3 peak (828 Mbps) exceeds capacity.</p>
+      </div>
+      <div class="card prose-card">
+        <h3>AP Count Calculation per Floor</h3>
+        <div class="formula">N_coverage = 800 m² / 200 m² per AP       = 4 APs
+N_capacity = 85 clients / 40 per AP       = 3 APs
+N_AP = max(4, 3) = 4 APs per floor
+Total = 4 × 10 floors + 4 lobby/MDF = 44 APs</div>
+        <p>Recommended model: <b>UniFi U6 Enterprise (Wi-Fi 6E, 2.5 GbE uplink)</b> — the interference-free 6 GHz band, ready for 5 years. Budget option: U6 Pro (Wi-Fi 6). Placement provides 15–20% overlap between APs so 802.11k/v/r roaming never drops (handoff target &lt;100 ms). <span class="tag">ASSUMPTION</span> Floor area 800 m² open-plan — verified via predictive + active site survey.</p>
+      </div>
+      <div class="card prose-card">
+        <h3>Cabling: OS2 Backbone, Cat6A Horizontal</h3>
+        <ul>
+          <li><b>Backbone:</b> 12-core OS2 single-mode fiber per IDF (2 active pairs, 4 spare) — ready for 25/40 Gbps with no re-pulling.</li>
+          <li><b>Horizontal:</b> Cat6A U/FTP to every drop, max. 90 m + 10 m patch cord (TIA/EIA-568) — supports 10GBASE-T and 2.5 GbE AP uplinks.</li>
+          <li><b>PoE per floor:</b> 50 phones×7W + 4 APs×16W + 8 CCTV×12W = 510W (+20% = 612W) — covered by 2× 720W switches per floor.</li>
+          <li><b>CCTV:</b> 80 cameras × 4 Mbps = 320 Mbps continuous to the NVR; ±41.4 TB storage for 30-day retention (40% motion).</li>
+        </ul>
+      </div>
+      <div class="card prose-card">
+        <h3>Security — Palo Alto HA &amp; Segmentation</h3>
+        <ul>
+          <li><b>PA-460 HA Active-Passive</b> with session sync — failover &lt;10 seconds, the building's only exit point.</li>
+          <li><b>Zones &amp; policy:</b> CCTV may only reach the NVR; Guests only the internet; User → Server per application; selective SSL decryption + IPS/Anti-Malware/URL filtering.</li>
+          <li><b>802.1X/RADIUS</b> for wired &amp; staff Wi-Fi (WPA3-Enterprise); printers/CCTV via MAB; unused ports shut down into quarantine VLAN 999.</li>
+          <li><b>GlobalProtect VPN + MFA</b> for remote access — no direct port-forwarding to servers.</li>
+          <li><b>Guest captive portal</b> — 8-hour vouchers, client isolation, 10 Mbps/user limit, all sessions logged.</li>
+        </ul>
+      </div>
+      <div class="card prose-card">
+        <h3>Redundancy for 99.9% Uptime</h3>
+        <p>Allowed downtime is only <b>8.76 hours/year (43.8 minutes/month)</b>. Therefore there must be no single point of failure:</p>
+        <ul>
+          <li>Active-active dual ISP behind the same firewall.</li>
+          <li>Firewall HA + dual-core MLAG + 2×10G LACP floor uplinks.</li>
+          <li>Rapid STP (802.1w), cores as root primary/secondary.</li>
+          <li>1500VA UPS per IDF (30 min) + 6 kVA UPS in MDF (60 min); critical devices on dual PSUs.</li>
+          <li>Monitoring: UniFi Network, SNMPv3, centralized syslog (90-day retention), NMS alerts to WhatsApp/email.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VLAN ============ -->
+  <section class="block" id="vlan">
+    <div class="sec-head">
+      <span class="sec-num">STAGE 2 · SEGMENTATION</span>
+      <h2>VLAN &amp; IP Addressing — 46 VLANs</h2>
+      <p>Scheme <span class="mono">10.&lt;floor&gt;.&lt;function&gt;.0/24</span> — function 10=User, 20=VoIP, 30=Staff Wi-Fi, 40=CCTV. An address like <span class="mono">10.5.20.15</span> reads instantly: Floor 5, VoIP. Inter-VLAN routing only at the Core; CCTV is not routed to Users, Guests reach only the internet.</p>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="vlanSearch" placeholder="Search VLAN, function, or network… e.g. cctv, floor 5, 10.3." aria-label="Search the VLAN table" />
+      <div class="seg" role="group" aria-label="Filter VLAN type">
+        <button id="fltAll" aria-pressed="true">All</button>
+        <button id="fltFloor" aria-pressed="false">Per Floor</button>
+        <button id="fltCentral" aria-pressed="false">Central</button>
+      </div>
+      <span class="count-note" id="vlanCount"></span>
+    </div>
+    <div class="card table-card">
+      <table class="data" id="vlanTable">
+        <thead><tr><th>VLAN</th><th>Name</th><th>Network</th><th>Gateway</th><th>Contents / Function</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ BoQ ============ -->
+  <section class="block" id="boq">
+    <div class="sec-head">
+      <span class="sec-num">STAGE 3 · BILL OF QUANTITIES</span>
+      <h2>BoQ Summary — 50 Items in 9 Categories</h2>
+      <p>Summary of the full BoQ (50 line items) by category. Switch options to see the effect on the CAPEX estimate — the Mid-range option is this design's recommendation.</p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Select BoQ option">
+        <button data-opt="hemat" aria-pressed="false">Budget</button>
+        <button data-opt="menengah" aria-pressed="true">Mid-range · Recommended</button>
+        <button data-opt="premium" aria-pressed="false">Premium</button>
+      </div>
+      <span class="count-note" id="optNote">U6 Enterprise Wi-Fi 6E · PA-460 HA · Cat6A to all drops · 2× L3 Core</span>
+    </div>
+    <div class="card table-card">
+      <table class="data">
+        <thead><tr><th>Category</th><th>Main Items</th><th class="num">Key Qty</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Category"><b>Firewall &amp; Security</b></td><td data-label="Main Items">Palo Alto PA-460 + HA cables</td><td data-label="Key Qty" class="num">2 units</td><td data-label="Notes">HA Active-Passive, failover &lt;10 seconds</td></tr>
+          <tr><td data-label="Category"><b>Core Switching</b></td><td data-label="Main Items">Core L3 24× 10G SFP+ + 44 SFP+ LR + 4 SR + DAC</td><td data-label="Key Qty" class="num">2 units</td><td data-label="Notes">Redundant collapsed core, inter-VLAN routing</td></tr>
+          <tr><td data-label="Category"><b>Access Switching</b></td><td data-label="Main Items">Access 48-port PoE+ 720W</td><td data-label="Key Qty" class="num">20 units</td><td data-label="Notes">2/floor · 960 ports vs 736 drops = 30% spare</td></tr>
+          <tr><td data-label="Category"><b>Wireless</b></td><td data-label="Main Items">UniFi U6 Enterprise Wi-Fi 6E + controller</td><td data-label="Key Qty" class="num">44 APs</td><td data-label="Notes">4/floor + 4 lobby/MDF, 2.5 GbE uplink</td></tr>
+          <tr><td data-label="Category"><b>Cabling &amp; Passive</b></td><td data-label="Main Items">Cat6A 120 boxes (36,600 m) · OS2 400 m · 44 patch panels · 736 keystones · 1,600 patch cords</td><td data-label="Key Qty" class="num">736 drops</td><td data-label="Notes">Labels at both ends: Fl[XX]-PP[YY]-Port[ZZ]</td></tr>
+          <tr><td data-label="Category"><b>Racks &amp; Power</b></td><td data-label="Main Items">2× 42U racks · 10× 18U racks · 12 PDUs · 1500VA UPS ×10 · 6 kVA UPS ×1</td><td data-label="Key Qty" class="num">12 racks · 11 UPS units</td><td data-label="Notes">Grounding kit per rack, SNMP card in each UPS</td></tr>
+          <tr><td data-label="Category"><b>Servers &amp; Endpoints</b></td><td data-label="Main Items">2 servers · 128ch NVR + 6× 8 TB HDDs · 80 CCTV · 500 IP phones · 20 VC kits · 20 printers</td><td data-label="Key Qty" class="num">629 units</td><td data-label="Notes">Endpoints can be procured separately from the core package</td></tr>
+          <tr><td data-label="Category"><b>Licenses</b></td><td data-label="Main Items">Threat Prevention + DNS Security + URL Filtering 3 yrs (×2) · GlobalProtect 100 users · Windows Server ×2</td><td data-label="Key Qty" class="num">5 licenses</td><td data-label="Notes">UniFi &amp; NMS (LibreNMS/Zabbix) carry no license fees</td></tr>
+          <tr><td data-label="Category"><b>Services</b></td><td data-label="Main Items">Site survey · installation of 736 drops · device installation · configuration · Fluke + OTDR testing · UAT, 2-day training, as-built · 1-year installation warranty</td><td data-label="Key Qty" class="num">7 packages</td><td data-label="Notes">Per the 12-week implementation stages</td></tr>
+          <tr class="total"><td data-label="Category">CAPEX Estimate — <span id="capexOptName">Mid-range</span></td><td data-label="Main Items" id="capexOptDesc">Complete, including endpoints</td><td data-label="Key Qty" class="num" id="capexOptVal">IDR 4,755M</td><td data-label="Notes" id="capexOptNote">Core network only IDR 3,481M · +11% VAT = IDR 5,278M</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ IMPLEMENTASI ============ -->
+  <section class="block" id="implementasi">
+    <div class="sec-head">
+      <span class="sec-num">STAGE 5 · IMPLEMENTATION</span>
+      <h2>12-Week Timeline &amp; Testing Plan</h2>
+      <p>The principle: MDF first, a pilot on Floor 1, then a phased per-floor rollout — not a big bang. Every stage is tested immediately, not piled up at the end.</p>
+    </div>
+    <div class="card gantt" aria-label="12-week implementation Gantt">
+      <div class="g-scale"><span></span><div class="ticks" id="gTicks"></div></div>
+      <div id="gRows"></div>
+    </div>
+
+    <div class="cols" style="margin-top:14px">
+      <div class="card prose-card">
+        <h3>Key Testing Criteria (Stage 5.4)</h3>
+        <ul class="check-list">
+          <li><span class="ck">✓</span><span><b>Cabling:</b> Fluke Cat6A pass on 736 drops; OTDR fiber loss &lt;2 dB per link.</span></li>
+          <li><span class="ck">✓</span><span><b>Throughput:</b> ≥900 Mbps per 1G port; ≥9 Gbps per 10G uplink (iPerf3).</span></li>
+          <li><span class="ck">✓</span><span><b>Latency:</b> &lt;1 ms to core, 0% loss; to the internet &lt;20 ms.</span></li>
+          <li><span class="ck">✓</span><span><b>Wi-Fi:</b> RSSI ≥ −65 dBm across 95% of the area; roaming &lt;100 ms with no VC drop.</span></li>
+          <li><span class="ck">✓</span><span><b>VoIP/VC:</b> MOS ≥4.0; jitter &lt;30 ms; stable 1080p VC for 30 minutes.</span></li>
+          <li><span class="ck">✓</span><span><b>Failover:</b> ISP &lt;30 s · firewall &lt;10 s · core with no floor down · IDF UPS ≥30 min.</span></li>
+          <li><span class="ck">✓</span><span><b>Security:</b> 100% CCTV &amp; Guest isolation; devices without credentials land in the quarantine VLAN.</span></li>
+        </ul>
+      </div>
+      <div class="card prose-card">
+        <h3>UAT &amp; Handover</h3>
+        <p>Per-floor UAT with 2 user representatives + building IT: laptops get an IP &amp; server access, IP phones call, phones roam between APs, printers print, VC joins at 1080p, CCTV appears on the NVR, guests log in via the captive portal. It passes when all critical items pass and ≥90% of the rest pass.</p>
+        <p>Handover includes 12 as-built documents: final topology, final rack elevations + photos, final VLAN/IP table, Fluke &amp; OTDR reports, Wi-Fi heatmap, testing &amp; failover reports, encrypted configuration backups, account list in a password vault, operations manual, warranties, and the handover certificate (BAST) — plus 2 days of IT training.</p>
+        <p><b>Rollback:</b> per-floor cutover on weekends; the old infrastructure is kept for 1 week as a fallback before removal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BIAYA & RISIKO ============ -->
+  <section class="block" id="biaya">
+    <div class="sec-head">
+      <span class="sec-num">STAGE 6 · COST &amp; RISK</span>
+      <h2>Cost Estimate &amp; Key Risks</h2>
+      <p>Estimated Indonesian market prices (Nov 2026, IDR 16,500/USD), excluding 11% VAT unless stated — for budget submission, not contract pricing; final figures must come from official vendor quotations.</p>
+    </div>
+    <div class="cols">
+      <div class="card panel">
+        <h3>Mid-range CAPEX — IDR 4,755M</h3>
+        <p class="hint">Breakdown by category (IDR millions)</p>
+        <div id="costBars"></div>
+        <p class="hint" style="margin-top:12px">OPEX IDR 787M/year (ISP IDR 432M · licenses IDR 80M · maintenance IDR 125M · electricity IDR 120M · spares IDR 30M). <b>3-year TCO: IDR 7,116M.</b></p>
+      </div>
+      <div class="card panel">
+        <h3>Top Risks &amp; Mitigations</h3>
+        <p class="hint">From risk register R1–R10</p>
+        <div class="dev-list">
+          <div class="dev"><div><div class="name">Late procurement (3–4 week lead time)</div><div class="detail">Order in Week 1 + 10% spare APs/SFPs from the start</div></div><div class="right"><span class="pill warn">High impact</span></div></div>
+          <div class="dev"><div><div class="name">Firewall/VLAN misconfiguration</div><div class="detail">Config peer review + isolation tests must pass 100% before go-live</div></div><div class="right"><span class="pill warn">High impact</span></div></div>
+          <div class="dev"><div><div class="name">Both ISPs down simultaneously</div><div class="detail">Separate physical paths per provider + 4G/5G backup for critical services</div></div><div class="right"><span class="pill idle">Rare</span></div></div>
+          <div class="dev"><div><div class="name">Cabling fails Fluke test / runs &gt;90 m</div><div class="detail">Test immediately at termination, certified technicians, per-floor checklist</div></div><div class="right"><span class="pill idle">Medium</span></div></div>
+          <div class="dev"><div><div class="name">User growth faster than 20%</div><div class="detail">30% spare ports + /22 reserve IP block per function, no renumbering</div></div><div class="right"><span class="pill idle">Medium</span></div></div>
+          <div class="dev"><div><div class="name">Knowledge held by only 1 IT person</div><div class="detail">Complete as-built, config backups, training, at least 2 trained admins</div></div><div class="right"><span class="pill idle">Medium</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LAB VIRTUAL ============ -->
+  <section class="block" id="lab">
+    <div class="sec-head">
+      <span class="sec-num">VIRTUAL LAB · RUNNABLE</span>
+      <h2>Virtual Lab — A Topology That Actually Runs</h2>
+      <p>The same design rebuilt as an <strong>EVE-NG / GNS3</strong> lab so it can be run, pinged between floors, failover-tested, and monitored with Zabbix/LibreNMS — for design validation and technical interview demos. The lab package below can be downloaded and used right away.</p>
+    </div>
+    <div class="cols">
+      <div class="card prose-card">
+        <h3>Lab Platform &amp; Nodes</h3>
+        <ul>
+          <li><b>EVE-NG (recommended)</b> as a VM — host recommended 16 GB+ RAM, 4+ CPU cores, 60 GB+ disk. GNS3 is equivalent; Packet Tracer only for VLAN/routing basics.</li>
+          <li><b>2× L3 Cores</b> with ready-to-paste startup configs (46 VLAN SVIs + HSRP + RSTP).</li>
+          <li><b>10× L2 Access</b> (1 per floor is enough for the lab; production uses 2 per floor) from 1 template file.</li>
+          <li><b>1× PAN-OS VM</b> (eval) or a router-firewall + policy-mimicking ACLs, 2× ISP routers, 1× Ubuntu VM (DHCP/DNS + Zabbix/LibreNMS + syslog, VLAN 20), test hosts per function.</li>
+        </ul>
+        <p><b>Honest limitation:</b> UniFi cannot be fully emulated — APs/switches are replaced with generic images using equivalent VLAN configurations; PAN-OS uses an eval license. What the lab proves is the design itself: routing, segmentation, and failover.</p>
+      </div>
+      <div class="card prose-card">
+        <h3>Download the Lab Package</h3>
+        <ul>
+          <li><a href="data:text/plain;base64,VklSVFVBTCBMQUIgR1VJREUg4oCUIDEwLVNUT1JZIE9GRklDRSBORVRXT1JLCj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQpUaGUgdmlydHVhbCBjb3VudGVycGFydCBvZiB0aGUgcHJvZHVjdGlvbiBkZXNpZ24gKENvbGxhcHNlZCBDb3JlLAo0NiBWTEFOcywgUGFsbyBBbHRvIEhBLCBkdWFsIElTUCkuIFRoZSBnb2FsOiBhIHRvcG9sb2d5IHRoYXQgY2FuCmFjdHVhbGx5IGJlIHJ1biwgcGluZ2VkLCBmYWlsb3Zlci10ZXN0ZWQsIGFuZCBtb25pdG9yZWQg4oCUIGZvcgp0ZWNobmljYWwgaW50ZXJ2aWV3IGRlbW9zIGFuZCBkZXNpZ24gdmFsaWRhdGlvbiBhbGlrZS4KClBMQVRGT1JNIE9QVElPTlMKMS4gRVZFLU5HIChSRUNPTU1FTkRFRCkg4oCUIHJ1bnMgYXMgYSBWTSAoVk13YXJlL1ZpcnR1YWxCb3gpLAogICBzdXBwb3J0cyBMMi9MMyBpbWFnZXMgYW5kIHRoZSBQQU4tT1MgVk0uIFJlY29tbWVuZGVkIGhvc3Q6CiAgIDE2IEdCKyBSQU0sIDQrIENQVSBjb3JlcywgNjAgR0IrIGRpc2suCjIuIEdOUzMg4oCUIGFuIGVxdWl2YWxlbnQgYWx0ZXJuYXRpdmU7IGltcG9ydCB0aGUgc2FtZSBhcHBsaWFuY2VzLgozLiBDaXNjbyBQYWNrZXQgVHJhY2VyIOKAlCB0aGUgbGlnaHRlc3Qgb3B0aW9uIGZvciBsZWFybmluZyBiYXNpYwogICBWTEFOL3JvdXRpbmcsIEJVVCBpdCBjYW5ub3QgcnVuIFBBTi1PUyBvciBVbmlGaTsgdGhlIGZpcmV3YWxsCiAgIGlzIHJlcGxhY2VkIGJ5IGEgcm91dGVyICsgQUNMcyBhbmQgdGhlIEFQcyBieSBnZW5lcmljIEFQcy4KCkhPTkVTVCBMQUIgTElNSVRBVElPTlMKLSBUaGUgcHJvZHVjdGlvbiBQYWxvIEFsdG8gaXMgcmVwbGFjZWQgYnkgYSBQQU4tT1MgVk0gKGV2YWwvdHJpYWwKICBsaWNlbnNlIGZyb20gUGFsbyBBbHRvKSBvciwgaWYgdW5hdmFpbGFibGUsIGEgcm91dGVyIHdpdGggQUNMcwogIHRoYXQgbWltaWMgdGhlIG1haW4gcG9saWNpZXMgKENDVFYgb25seSB0byB0aGUgTlZSLCBHdWVzdCBvbmx5CiAgdG8gdGhlIGludGVybmV0KS4KLSBVbmlGaSBjYW5ub3QgYmUgZnVsbHkgZW11bGF0ZWQ7IGFjY2VzcyBzd2l0Y2hlcyBhbmQgQVBzIGFyZQogIHJlcGxhY2VkIGJ5IGdlbmVyaWMgTDIgaW1hZ2VzIHdpdGggZXF1aXZhbGVudCBWTEFOL1NTSUQgY29uZmlncy4KLSBUaGUgbGFiIG5vZGUgY291bnQgaXMgcmVkdWNlZDogMSBhY2Nlc3Mgc3dpdGNoIHBlciBmbG9vciBpcwogIGVub3VnaCB0byBwcm92ZSB0aGUgZGVzaWduIChwcm9kdWN0aW9uOiAyIHBlciBmbG9vcikuCgpMQUIgTk9ERVMgKEVWRS1ORyAvIEdOUzMpCi0gMnggTDMgQ29yZSAoZmlsZXM6IGNvcmUtMS1zdGFydHVwLWNvbmZpZy50eHQsIGNvcmUtMi1zdGFydHVwLWNvbmZpZy50eHQpCi0gMTB4IEwyIEFjY2VzcywgMSBwZXIgZmxvb3IgKGZpbGU6IGFjY2Vzcy1zd2l0Y2gtdGVtcGxhdGUudHh0KQotIDF4IFBBTi1PUyBWTSBvciByb3V0ZXItZmlyZXdhbGwgKDIgV0FOIGludGVyZmFjZXMgPSBJU1AgMSAmIElTUCAyKQotIDJ4IHJvdXRlcnMvUENzIGFjdGluZyBhcyBJU1AgMSAoNTAwIE1icHMpIGFuZCBJU1AgMiAoMzAwIE1icHMpCi0gMXggVWJ1bnR1IFZNOiBESENQL0ROUyArIFphYmJpeC9MaWJyZU5NUyArIHN5c2xvZyAoVkxBTiAyMCkKLSAxeCB0ZXN0IFBDIHBlciBmbG9vciAoVXNlciBWTEFOKSwgMXggIkNDVFYiIGhvc3QgKFZMQU4gNDB4KSwKICAxeCAiZ3Vlc3QiIGhvc3QgKFZMQU4gMzApLCAxeCBOVlIgaG9zdCAoVkxBTiAyMSkKCkhPVyBUTyBSVU4gSVQKMS4gQ3JlYXRlIGEgbmV3IGxhYiBpbiBFVkUtTkcvR05TMyBhbmQgYWRkIHRoZSBub2RlcyBsaXN0ZWQgYWJvdmUuCjIuIENvbm5lY3Q6IElTUDEvSVNQMiAtPiBGaXJld2FsbCAtPiBDb3JlLTEgJiBDb3JlLTIgKHBlZXItbGluayksCiAgIGVhY2ggQWNjZXNzIHN3aXRjaCB0byBib3RoIENvcmVzICh0cnVuaykuCjMuIFBhc3RlIHRoZSBDb3JlLTEgYW5kIENvcmUtMiBzdGFydHVwIGNvbmZpZ3MsIHJlc3RhcnQgdGhlIGNvcmVzLgo0LiBQYXN0ZSB0aGUgYWNjZXNzIHRlbXBsYXRlIGZvciBGbG9vciAxLCB0aGVuIGR1cGxpY2F0ZSBpdCBmb3IKICAgRmxvb3JzIDItMTAgYnkgY2hhbmdpbmcgdGhlIGZsb29yIG9jdGV0IGFuZCBWTEFOIElEcyAocGF0dGVybjoKICAgVkxBTiA8Zmxvb3I+MTAvMjAvMzAvNDAsIG5ldHdvcmsgMTAuPGZsb29yPi48ZnVuY3Rpb24+LjAvMjQg4oCUCiAgIHNlZSB2bGFuLWlwLXBsYW4uY3N2KS4KNS4gU2V0IHRlc3QgaG9zdCBJUHMgZm9sbG93aW5nIHZsYW4taXAtcGxhbi5jc3YgKGdhdGV3YXkgLjEpLgo2LiBTdGFydCB0aGUgbW9uaXRvcmluZyBWTSBhbmQgYWRkIGFsbCBub2RlcyB2aWEgU05NUC4KClRFU1QgU0NFTkFSSU9TIChwZXIgdGhlIFN0YWdlIDUgdGVzdGluZyBwbGFuKQoxLiBJbnRlci1mbG9vciBwaW5nOiBQQyBGbG9vciAxICgxMC4xLjEwLjEwMCkgLT4gUEMgRmxvb3IgNQogICAoMTAuNS4xMC4xMDApLCB0YXJnZXQgPDIgbXMsIDAlIGxvc3MuCjIuIENDVFYgaXNvbGF0aW9uOiB0aGUgQ0NUViBob3N0ICgxMC4xLjQwLjUwKSBtdXN0IE5PVCBiZSBhYmxlIHRvCiAgIHBpbmcgdGhlIFVzZXIgVkxBTjsgaXQgbWF5IG9ubHkgcmVhY2ggdGhlIE5WUiAoMTAuMC4yMS4xMCkuCjMuIEd1ZXN0IGlzb2xhdGlvbjogdGhlIGd1ZXN0IGhvc3QgKDEwLjAuMzAuMTAwKSBjYW4gb25seSByZWFjaAogICB0aGUgaW50ZXJuZXQsIG5vdCBhbnkgaW50ZXJuYWwgVkxBTi4KNC4gSVNQIGZhaWxvdmVyOiBzaHV0IGRvd24gdGhlIElTUCAxIGxpbmsgd2hpbGUgcGluZ2luZyB0aGUKICAgaW50ZXJuZXQg4oCUIHRyYWZmaWMgbW92ZXMgdG8gSVNQIDIsIHRhcmdldCA8MzAgc2Vjb25kcy4KNS4gQ29yZSBmYWlsb3Zlcjogc2h1dCBkb3duIENvcmUtMSDigJQgZXZlcnkgZmxvb3IgbXVzdCBzdGlsbCBwaW5nCiAgIGl0cyBnYXRld2F5IHZpYSBDb3JlLTIgKEhTUlApLCB0YXJnZXQgY29udmVyZ2VuY2UgPDUgc2Vjb25kcy4KNi4gTW9uaXRvcmluZzogc2h1dCBkb3duIG9uZSBhY2Nlc3Mgc3dpdGNoIOKAlCBaYWJiaXgvTGlicmVOTVMgbXVzdAogICByYWlzZSBhbiBhbGVydCBhbmQgdGhlIGV2ZW50IG11c3QgYXBwZWFyIGluIHRoZSBWTSBzeXNsb2cuCgpTVVBQT1JUSU5HIEZJTEVTCi0gdmxhbi1pcC1wbGFuLmNzdiDigJQgdGhlIGZ1bGwgdGFibGUgb2YgNDYgVkxBTnMgJiBJUCBhZGRyZXNzaW5nCi0gY29yZS0xLXN0YXJ0dXAtY29uZmlnLnR4dCAvIGNvcmUtMi1zdGFydHVwLWNvbmZpZy50eHQKLSBhY2Nlc3Mtc3dpdGNoLXRlbXBsYXRlLnR4dAo=" download>Lab Guide (TXT)</a> — setup steps + 6 test scenarios.</li>
+          <li><a href="data:text/plain;base64,ISA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KISBWSVJUVUFMIExBQiAtIDEwLVN0b3J5IE9mZmljZSBOZXR3b3JrIChDb2xsYXBzZWQgQ29yZSkKISBUaGlzIGZpbGUgaXMgZm9yIEVWRS1ORyAvIEdOUzMgKEwzIGltYWdlLCBlLmcuIENpc2NvIElPTCBMMykuCiEgRGVzYWluIHByb2R1a3NpIG1lbWFrYWkgVW5pRmkgKyBQYWxvIEFsdG87IGtvbmZpZ3VyYXNpIGluaQohIGFkYWxhaCBwYWRhbmFuIGxhYiBhZ2FyIHJvdXRpbmcvVkxBTi9IU1JQL2ZhaWxvdmVyIGJpc2EgZGl1amkuCiEgR2F0ZXdheSB0aWFwIFZMQU4gbWVtYWthaSBIU1JQOiBDb3JlLTEgYWt0aWYsIENvcmUtMiBzdGFuZGJ5LAohIHZpcnR1YWwgZ2F0ZXdheSAuMjU0IGRpcGFrYWkgaG9zdCBiaWxhIGRpcGVybHVrYW47IFNWSSBkaQohIGJhd2FoIG1lbmdpa3V0aSB0YWJlbCBkZXNhaW4gKGdhdGV3YXkgLjEgZGkgY29yZSBha3RpZikuCiEgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Cmhvc3RuYW1lIENPUkUtMQohCnNwYW5uaW5nLXRyZWUgbW9kZSByYXBpZC1wdnN0CnNwYW5uaW5nLXRyZWUgdmxhbiAxLTEwNDAgcHJpb3JpdHkgNDA5NgohCnZsYW4gMTAsMjAsMjEsMzAsNDAsNTAsMTEwLDEyMCwxMzAsMTQwLDIxMCwyMjAsMjMwLDI0MCwzMTAsMzIwLDMzMCwzNDAsNDEwLDQyMCw0MzAsNDQwLDUxMCw1MjAsNTMwLDU0MCw2MTAsNjIwLDYzMCw2NDAsNzEwLDcyMCw3MzAsNzQwLDgxMCw4MjAsODMwLDg0MCw5MTAsOTIwLDkzMCw5NDAsMTAxMCwxMDIwLDEwMzAsMTA0MAohCmludGVyZmFjZSBQb3J0LWNoYW5uZWwxCiBkZXNjcmlwdGlvbiBNTEFHL1BlZXItbGluayBrZSBjb3JlIHBhc2FuZ2FubnlhIChzaW11bGFzaSkKIHN3aXRjaHBvcnQgbW9kZSB0cnVuawohCmludGVyZmFjZSByYW5nZSBFdGhlcm5ldDAvMCAtIDMKIGRlc2NyaXB0aW9uIElERiB1cGxpbmsgKGluIHRoZSBsYWI6IDEgbGluayByZXByZXNlbnRzIHRoZSAyeDEwRyBMQUNQIHBlciBmbG9vcikKIHN3aXRjaHBvcnQgbW9kZSB0cnVuawogY2hhbm5lbC1ncm91cCAxIG1vZGUgYWN0aXZlCiEKaW50ZXJmYWNlIFZsYW4xMAogZGVzY3JpcHRpb24gTUdNVCAtIDEwLjAuMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjAuMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuMC4wLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSAxMTAKIHN0YW5kYnkgMTEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMjAKIGRlc2NyaXB0aW9uIFNFUlZFUiAtIDEwLjAuMTAuMC8yNAogaXAgYWRkcmVzcyAxMC4wLjEwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAyMSBpcCAxMC4wLjEwLjI1NAogc3RhbmRieSAyMSBwcmlvcml0eSAxMTAKIHN0YW5kYnkgMjEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMjEKIGRlc2NyaXB0aW9uIFNUT1JBR0UtTlZSIC0gMTAuMC4yMS4wLzI0CiBpcCBhZGRyZXNzIDEwLjAuMjEuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDIyIGlwIDEwLjAuMjEuMjU0CiBzdGFuZGJ5IDIyIHByaW9yaXR5IDExMAogc3RhbmRieSAyMiBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4zMAogZGVzY3JpcHRpb24gR1VFU1QgLSAxMC4wLjMwLjAvMjMKIGlwIGFkZHJlc3MgMTAuMC4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMC4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQwCiBkZXNjcmlwdGlvbiBWQyAtIDEwLjAuNDAuMC8yNAogaXAgYWRkcmVzcyAxMC4wLjQwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSA0MSBpcCAxMC4wLjQwLjI1NAogc3RhbmRieSA0MSBwcmlvcml0eSAxMTAKIHN0YW5kYnkgNDEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNTAKIGRlc2NyaXB0aW9uIFBSSU5URVIgLSAxMC4wLjUwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMC41MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNTEgaXAgMTAuMC41MC4yNTQKIHN0YW5kYnkgNTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDUxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjExMAogZGVzY3JpcHRpb24gVVNFUi1MVDEgLSAxMC4xLjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMS4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuMS4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjEyMAogZGVzY3JpcHRpb24gVk9JUC1MVDEgLSAxMC4xLjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMS4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuMS4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjEzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDEgLSAxMC4xLjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMS4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMS4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjE0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDEgLSAxMC4xLjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMS40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuMS40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjIxMAogZGVzY3JpcHRpb24gVVNFUi1MVDIgLSAxMC4yLjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMi4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuMi4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjIyMAogZGVzY3JpcHRpb24gVk9JUC1MVDIgLSAxMC4yLjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMi4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuMi4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjIzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDIgLSAxMC4yLjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMi4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMi4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjI0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDIgLSAxMC4yLjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMi40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuMi40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjMxMAogZGVzY3JpcHRpb24gVVNFUi1MVDMgLSAxMC4zLjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMy4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuMy4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjMyMAogZGVzY3JpcHRpb24gVk9JUC1MVDMgLSAxMC4zLjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMy4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuMy4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjMzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDMgLSAxMC4zLjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMy4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMy4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjM0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDMgLSAxMC4zLjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMy40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuMy40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQxMAogZGVzY3JpcHRpb24gVVNFUi1MVDQgLSAxMC40LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNC4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuNC4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQyMAogZGVzY3JpcHRpb24gVk9JUC1MVDQgLSAxMC40LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNC4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuNC4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDQgLSAxMC40LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNC4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuNC4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQ0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDQgLSAxMC40LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNC40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuNC40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjUxMAogZGVzY3JpcHRpb24gVVNFUi1MVDUgLSAxMC41LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNS4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuNS4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjUyMAogZGVzY3JpcHRpb24gVk9JUC1MVDUgLSAxMC41LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNS4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuNS4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjUzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDUgLSAxMC41LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNS4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuNS4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjU0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDUgLSAxMC41LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNS40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuNS40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjYxMAogZGVzY3JpcHRpb24gVVNFUi1MVDYgLSAxMC42LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNi4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuNi4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjYyMAogZGVzY3JpcHRpb24gVk9JUC1MVDYgLSAxMC42LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNi4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuNi4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjYzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDYgLSAxMC42LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNi4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuNi4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjY0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDYgLSAxMC42LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNi40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuNi40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjcxMAogZGVzY3JpcHRpb24gVVNFUi1MVDcgLSAxMC43LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNy4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuNy4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjcyMAogZGVzY3JpcHRpb24gVk9JUC1MVDcgLSAxMC43LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNy4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuNy4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjczMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDcgLSAxMC43LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNy4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuNy4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjc0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDcgLSAxMC43LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNy40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuNy40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjgxMAogZGVzY3JpcHRpb24gVVNFUi1MVDggLSAxMC44LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOC4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuOC4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjgyMAogZGVzY3JpcHRpb24gVk9JUC1MVDggLSAxMC44LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOC4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuOC4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjgzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDggLSAxMC44LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOC4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuOC4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjg0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDggLSAxMC44LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOC40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuOC40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjkxMAogZGVzY3JpcHRpb24gVVNFUi1MVDkgLSAxMC45LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOS4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuOS4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjkyMAogZGVzY3JpcHRpb24gVk9JUC1MVDkgLSAxMC45LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOS4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuOS4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjkzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDkgLSAxMC45LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOS4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuOS4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjk0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDkgLSAxMC45LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOS40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuOS40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjEwMTAKIGRlc2NyaXB0aW9uIFVTRVItTFQxMCAtIDEwLjEwLjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMTAuMTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDExIGlwIDEwLjEwLjEwLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSAxMTAKIHN0YW5kYnkgMTEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMTAyMAogZGVzY3JpcHRpb24gVk9JUC1MVDEwIC0gMTAuMTAuMjAuMC8yNAogaXAgYWRkcmVzcyAxMC4xMC4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuMTAuMjAuMjU0CiBzdGFuZGJ5IDIxIHByaW9yaXR5IDExMAogc3RhbmRieSAyMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4xMDMwCiBkZXNjcmlwdGlvbiBXSUZJLVNUQUZGLUxUMTAgLSAxMC4xMC4zMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjEwLjMwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAzMSBpcCAxMC4xMC4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgMTEwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjEwNDAKIGRlc2NyaXB0aW9uIENDVFYtTFQxMCAtIDEwLjEwLjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMTAuNDAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDQxIGlwIDEwLjEwLjQwLjI1NAogc3RhbmRieSA0MSBwcmlvcml0eSAxMTAKIHN0YW5kYnkgNDEgcHJlZW1wdAohCiEKaXAgcm91dGUgMC4wLjAuMCAwLjAuMC4wIDEwLjAuMC4yIG5hbWUgREVGQVVMVC1rZS1QYWxvQWx0by1MYWIKIQpsaW5lIHZ0eSAwIDQKIGxvZ2luIGxvY2FsCiB0cmFuc3BvcnQgaW5wdXQgc3NoCiEKZW5kCg==" download>Startup-config Core-1</a> · <a href="data:text/plain;base64,ISA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KISBWSVJUVUFMIExBQiAtIDEwLVN0b3J5IE9mZmljZSBOZXR3b3JrIChDb2xsYXBzZWQgQ29yZSkKISBUaGlzIGZpbGUgaXMgZm9yIEVWRS1ORyAvIEdOUzMgKEwzIGltYWdlLCBlLmcuIENpc2NvIElPTCBMMykuCiEgRGVzYWluIHByb2R1a3NpIG1lbWFrYWkgVW5pRmkgKyBQYWxvIEFsdG87IGtvbmZpZ3VyYXNpIGluaQohIGFkYWxhaCBwYWRhbmFuIGxhYiBhZ2FyIHJvdXRpbmcvVkxBTi9IU1JQL2ZhaWxvdmVyIGJpc2EgZGl1amkuCiEgR2F0ZXdheSB0aWFwIFZMQU4gbWVtYWthaSBIU1JQOiBDb3JlLTEgYWt0aWYsIENvcmUtMiBzdGFuZGJ5LAohIHZpcnR1YWwgZ2F0ZXdheSAuMjU0IGRpcGFrYWkgaG9zdCBiaWxhIGRpcGVybHVrYW47IFNWSSBkaQohIGJhd2FoIG1lbmdpa3V0aSB0YWJlbCBkZXNhaW4gKGdhdGV3YXkgLjEgZGkgY29yZSBha3RpZikuCiEgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Cmhvc3RuYW1lIENPUkUtMgohCnNwYW5uaW5nLXRyZWUgbW9kZSByYXBpZC1wdnN0CnNwYW5uaW5nLXRyZWUgdmxhbiAxLTEwNDAgcHJpb3JpdHkgODE5MgohCnZsYW4gMTAsMjAsMjEsMzAsNDAsNTAsMTEwLDEyMCwxMzAsMTQwLDIxMCwyMjAsMjMwLDI0MCwzMTAsMzIwLDMzMCwzNDAsNDEwLDQyMCw0MzAsNDQwLDUxMCw1MjAsNTMwLDU0MCw2MTAsNjIwLDYzMCw2NDAsNzEwLDcyMCw3MzAsNzQwLDgxMCw4MjAsODMwLDg0MCw5MTAsOTIwLDkzMCw5NDAsMTAxMCwxMDIwLDEwMzAsMTA0MAohCmludGVyZmFjZSBQb3J0LWNoYW5uZWwxCiBkZXNjcmlwdGlvbiBNTEFHL1BlZXItbGluayBrZSBjb3JlIHBhc2FuZ2FubnlhIChzaW11bGFzaSkKIHN3aXRjaHBvcnQgbW9kZSB0cnVuawohCmludGVyZmFjZSByYW5nZSBFdGhlcm5ldDAvMCAtIDMKIGRlc2NyaXB0aW9uIElERiB1cGxpbmsgKGluIHRoZSBsYWI6IDEgbGluayByZXByZXNlbnRzIHRoZSAyeDEwRyBMQUNQIHBlciBmbG9vcikKIHN3aXRjaHBvcnQgbW9kZSB0cnVuawogY2hhbm5lbC1ncm91cCAxIG1vZGUgYWN0aXZlCiEKaW50ZXJmYWNlIFZsYW4xMAogZGVzY3JpcHRpb24gTUdNVCAtIDEwLjAuMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjAuMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuMC4wLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSA5MAogc3RhbmRieSAxMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4yMAogZGVzY3JpcHRpb24gU0VSVkVSIC0gMTAuMC4xMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjAuMTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDIxIGlwIDEwLjAuMTAuMjU0CiBzdGFuZGJ5IDIxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjIxCiBkZXNjcmlwdGlvbiBTVE9SQUdFLU5WUiAtIDEwLjAuMjEuMC8yNAogaXAgYWRkcmVzcyAxMC4wLjIxLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAyMiBpcCAxMC4wLjIxLjI1NAogc3RhbmRieSAyMiBwcmlvcml0eSA5MAogc3RhbmRieSAyMiBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4zMAogZGVzY3JpcHRpb24gR1VFU1QgLSAxMC4wLjMwLjAvMjMKIGlwIGFkZHJlc3MgMTAuMC4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMC4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMzEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNDAKIGRlc2NyaXB0aW9uIFZDIC0gMTAuMC40MC4wLzI0CiBpcCBhZGRyZXNzIDEwLjAuNDAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDQxIGlwIDEwLjAuNDAuMjU0CiBzdGFuZGJ5IDQxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjUwCiBkZXNjcmlwdGlvbiBQUklOVEVSIC0gMTAuMC41MC4wLzI0CiBpcCBhZGRyZXNzIDEwLjAuNTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDUxIGlwIDEwLjAuNTAuMjU0CiBzdGFuZGJ5IDUxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDUxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjExMAogZGVzY3JpcHRpb24gVVNFUi1MVDEgLSAxMC4xLjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMS4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuMS4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMTEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMTIwCiBkZXNjcmlwdGlvbiBWT0lQLUxUMSAtIDEwLjEuMjAuMC8yNAogaXAgYWRkcmVzcyAxMC4xLjIwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAyMSBpcCAxMC4xLjIwLjI1NAogc3RhbmRieSAyMSBwcmlvcml0eSA5MAogc3RhbmRieSAyMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4xMzAKIGRlc2NyaXB0aW9uIFdJRkktU1RBRkYtTFQxIC0gMTAuMS4zMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjEuMzAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDMxIGlwIDEwLjEuMzAuMjU0CiBzdGFuZGJ5IDMxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjE0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDEgLSAxMC4xLjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMS40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuMS40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgNDEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMjEwCiBkZXNjcmlwdGlvbiBVU0VSLUxUMiAtIDEwLjIuMTAuMC8yNAogaXAgYWRkcmVzcyAxMC4yLjEwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAxMSBpcCAxMC4yLjEwLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSA5MAogc3RhbmRieSAxMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4yMjAKIGRlc2NyaXB0aW9uIFZPSVAtTFQyIC0gMTAuMi4yMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjIuMjAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDIxIGlwIDEwLjIuMjAuMjU0CiBzdGFuZGJ5IDIxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjIzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDIgLSAxMC4yLjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMi4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMi4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMzEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMjQwCiBkZXNjcmlwdGlvbiBDQ1RWLUxUMiAtIDEwLjIuNDAuMC8yNAogaXAgYWRkcmVzcyAxMC4yLjQwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSA0MSBpcCAxMC4yLjQwLjI1NAogc3RhbmRieSA0MSBwcmlvcml0eSA5MAogc3RhbmRieSA0MSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4zMTAKIGRlc2NyaXB0aW9uIFVTRVItTFQzIC0gMTAuMy4xMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjMuMTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDExIGlwIDEwLjMuMTAuMjU0CiBzdGFuZGJ5IDExIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjMyMAogZGVzY3JpcHRpb24gVk9JUC1MVDMgLSAxMC4zLjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMy4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuMy4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMjEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMzMwCiBkZXNjcmlwdGlvbiBXSUZJLVNUQUZGLUxUMyAtIDEwLjMuMzAuMC8yNAogaXAgYWRkcmVzcyAxMC4zLjMwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAzMSBpcCAxMC4zLjMwLjI1NAogc3RhbmRieSAzMSBwcmlvcml0eSA5MAogc3RhbmRieSAzMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4zNDAKIGRlc2NyaXB0aW9uIENDVFYtTFQzIC0gMTAuMy40MC4wLzI0CiBpcCBhZGRyZXNzIDEwLjMuNDAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDQxIGlwIDEwLjMuNDAuMjU0CiBzdGFuZGJ5IDQxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQxMAogZGVzY3JpcHRpb24gVVNFUi1MVDQgLSAxMC40LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNC4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuNC4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMTEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNDIwCiBkZXNjcmlwdGlvbiBWT0lQLUxUNCAtIDEwLjQuMjAuMC8yNAogaXAgYWRkcmVzcyAxMC40LjIwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAyMSBpcCAxMC40LjIwLjI1NAogc3RhbmRieSAyMSBwcmlvcml0eSA5MAogc3RhbmRieSAyMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW40MzAKIGRlc2NyaXB0aW9uIFdJRkktU1RBRkYtTFQ0IC0gMTAuNC4zMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjQuMzAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDMxIGlwIDEwLjQuMzAuMjU0CiBzdGFuZGJ5IDMxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjQ0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDQgLSAxMC40LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNC40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuNC40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgNDEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNTEwCiBkZXNjcmlwdGlvbiBVU0VSLUxUNSAtIDEwLjUuMTAuMC8yNAogaXAgYWRkcmVzcyAxMC41LjEwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAxMSBpcCAxMC41LjEwLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSA5MAogc3RhbmRieSAxMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW41MjAKIGRlc2NyaXB0aW9uIFZPSVAtTFQ1IC0gMTAuNS4yMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjUuMjAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDIxIGlwIDEwLjUuMjAuMjU0CiBzdGFuZGJ5IDIxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjUzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDUgLSAxMC41LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNS4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuNS4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMzEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNTQwCiBkZXNjcmlwdGlvbiBDQ1RWLUxUNSAtIDEwLjUuNDAuMC8yNAogaXAgYWRkcmVzcyAxMC41LjQwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSA0MSBpcCAxMC41LjQwLjI1NAogc3RhbmRieSA0MSBwcmlvcml0eSA5MAogc3RhbmRieSA0MSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW42MTAKIGRlc2NyaXB0aW9uIFVTRVItTFQ2IC0gMTAuNi4xMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjYuMTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDExIGlwIDEwLjYuMTAuMjU0CiBzdGFuZGJ5IDExIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjYyMAogZGVzY3JpcHRpb24gVk9JUC1MVDYgLSAxMC42LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNi4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuNi4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMjEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNjMwCiBkZXNjcmlwdGlvbiBXSUZJLVNUQUZGLUxUNiAtIDEwLjYuMzAuMC8yNAogaXAgYWRkcmVzcyAxMC42LjMwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAzMSBpcCAxMC42LjMwLjI1NAogc3RhbmRieSAzMSBwcmlvcml0eSA5MAogc3RhbmRieSAzMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW42NDAKIGRlc2NyaXB0aW9uIENDVFYtTFQ2IC0gMTAuNi40MC4wLzI0CiBpcCBhZGRyZXNzIDEwLjYuNDAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDQxIGlwIDEwLjYuNDAuMjU0CiBzdGFuZGJ5IDQxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjcxMAogZGVzY3JpcHRpb24gVVNFUi1MVDcgLSAxMC43LjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNy4xMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMTEgaXAgMTAuNy4xMC4yNTQKIHN0YW5kYnkgMTEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMTEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuNzIwCiBkZXNjcmlwdGlvbiBWT0lQLUxUNyAtIDEwLjcuMjAuMC8yNAogaXAgYWRkcmVzcyAxMC43LjIwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAyMSBpcCAxMC43LjIwLjI1NAogc3RhbmRieSAyMSBwcmlvcml0eSA5MAogc3RhbmRieSAyMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW43MzAKIGRlc2NyaXB0aW9uIFdJRkktU1RBRkYtTFQ3IC0gMTAuNy4zMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjcuMzAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDMxIGlwIDEwLjcuMzAuMjU0CiBzdGFuZGJ5IDMxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjc0MAogZGVzY3JpcHRpb24gQ0NUVi1MVDcgLSAxMC43LjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuNy40MC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgNDEgaXAgMTAuNy40MC4yNTQKIHN0YW5kYnkgNDEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgNDEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuODEwCiBkZXNjcmlwdGlvbiBVU0VSLUxUOCAtIDEwLjguMTAuMC8yNAogaXAgYWRkcmVzcyAxMC44LjEwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAxMSBpcCAxMC44LjEwLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSA5MAogc3RhbmRieSAxMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW44MjAKIGRlc2NyaXB0aW9uIFZPSVAtTFQ4IC0gMTAuOC4yMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjguMjAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDIxIGlwIDEwLjguMjAuMjU0CiBzdGFuZGJ5IDIxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDIxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjgzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDggLSAxMC44LjMwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOC4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuOC4zMC4yNTQKIHN0YW5kYnkgMzEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMzEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuODQwCiBkZXNjcmlwdGlvbiBDQ1RWLUxUOCAtIDEwLjguNDAuMC8yNAogaXAgYWRkcmVzcyAxMC44LjQwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSA0MSBpcCAxMC44LjQwLjI1NAogc3RhbmRieSA0MSBwcmlvcml0eSA5MAogc3RhbmRieSA0MSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW45MTAKIGRlc2NyaXB0aW9uIFVTRVItTFQ5IC0gMTAuOS4xMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjkuMTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDExIGlwIDEwLjkuMTAuMjU0CiBzdGFuZGJ5IDExIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDExIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjkyMAogZGVzY3JpcHRpb24gVk9JUC1MVDkgLSAxMC45LjIwLjAvMjQKIGlwIGFkZHJlc3MgMTAuOS4yMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMjEgaXAgMTAuOS4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMjEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuOTMwCiBkZXNjcmlwdGlvbiBXSUZJLVNUQUZGLUxUOSAtIDEwLjkuMzAuMC8yNAogaXAgYWRkcmVzcyAxMC45LjMwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAzMSBpcCAxMC45LjMwLjI1NAogc3RhbmRieSAzMSBwcmlvcml0eSA5MAogc3RhbmRieSAzMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW45NDAKIGRlc2NyaXB0aW9uIENDVFYtTFQ5IC0gMTAuOS40MC4wLzI0CiBpcCBhZGRyZXNzIDEwLjkuNDAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDQxIGlwIDEwLjkuNDAuMjU0CiBzdGFuZGJ5IDQxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDQxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjEwMTAKIGRlc2NyaXB0aW9uIFVTRVItTFQxMCAtIDEwLjEwLjEwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMTAuMTAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDExIGlwIDEwLjEwLjEwLjI1NAogc3RhbmRieSAxMSBwcmlvcml0eSA5MAogc3RhbmRieSAxMSBwcmVlbXB0CiEKaW50ZXJmYWNlIFZsYW4xMDIwCiBkZXNjcmlwdGlvbiBWT0lQLUxUMTAgLSAxMC4xMC4yMC4wLzI0CiBpcCBhZGRyZXNzIDEwLjEwLjIwLjEgMjU1LjI1NS4yNTUuMAogc3RhbmRieSAyMSBpcCAxMC4xMC4yMC4yNTQKIHN0YW5kYnkgMjEgcHJpb3JpdHkgOTAKIHN0YW5kYnkgMjEgcHJlZW1wdAohCmludGVyZmFjZSBWbGFuMTAzMAogZGVzY3JpcHRpb24gV0lGSS1TVEFGRi1MVDEwIC0gMTAuMTAuMzAuMC8yNAogaXAgYWRkcmVzcyAxMC4xMC4zMC4xIDI1NS4yNTUuMjU1LjAKIHN0YW5kYnkgMzEgaXAgMTAuMTAuMzAuMjU0CiBzdGFuZGJ5IDMxIHByaW9yaXR5IDkwCiBzdGFuZGJ5IDMxIHByZWVtcHQKIQppbnRlcmZhY2UgVmxhbjEwNDAKIGRlc2NyaXB0aW9uIENDVFYtTFQxMCAtIDEwLjEwLjQwLjAvMjQKIGlwIGFkZHJlc3MgMTAuMTAuNDAuMSAyNTUuMjU1LjI1NS4wCiBzdGFuZGJ5IDQxIGlwIDEwLjEwLjQwLjI1NAogc3RhbmRieSA0MSBwcmlvcml0eSA5MAogc3RhbmRieSA0MSBwcmVlbXB0CiEKIQppcCByb3V0ZSAwLjAuMC4wIDAuMC4wLjAgMTAuMC4wLjIgbmFtZSBERUZBVUxULWtlLVBhbG9BbHRvLUxhYgohCmxpbmUgdnR5IDAgNAogbG9naW4gbG9jYWwKIHRyYW5zcG9ydCBpbnB1dCBzc2gKIQplbmQK" download>Core-2</a> — 46 SVIs, HSRP, RSTP, trunks to IDFs.</li>
+          <li><a href="data:text/plain;base64,ISA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KISBURU1QTEFURSBBQ0NFU1MgU1dJVENIIC0gTGFiIFZpcnR1YWwgKEVWRS1ORy9HTlMzLCBJT0wgTDIpCiEgRXhhbXBsZTogRmxvb3IgMSBJREYsIFN3aXRjaCBBLiBGb3Igb3RoZXIgZmxvb3JzLCBjaGFuZ2UKISBldmVyeSAiMTAuMSIgdG8gIjEwLjxmbG9vcj4iIGFuZCBWTEFOIDExeCAtPiA8Zmxvb3I+MXguCiEgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Cmhvc3RuYW1lIEFDQy1MVDEtQQohCnNwYW5uaW5nLXRyZWUgbW9kZSByYXBpZC1wdnN0CiEKdmxhbiAxMTAKIG5hbWUgVVNFUi1MVDEKdmxhbiAxMjAKIG5hbWUgVk9JUC1MVDEKdmxhbiAxMzAKIG5hbWUgV0lGSS1TVEFGRi1MVDEKdmxhbiAxNDAKIG5hbWUgQ0NUVi1MVDEKdmxhbiA5OTkKIG5hbWUgUVVBUkFOVElORQohCmludGVyZmFjZSByYW5nZSBFdGhlcm5ldDAvMCAtIDEKIGRlc2NyaXB0aW9uIFVwbGluayAyeDEwRyBMQUNQIGtlIENvcmUtMSAmIENvcmUtMiAoc2ltdWxhc2kpCiBzd2l0Y2hwb3J0IG1vZGUgdHJ1bmsKIHN3aXRjaHBvcnQgdHJ1bmsgYWxsb3dlZCB2bGFuIDExMCwxMjAsMTMwLDE0MAogY2hhbm5lbC1ncm91cCAxIG1vZGUgYWN0aXZlCiEKaW50ZXJmYWNlIHJhbmdlIEV0aGVybmV0MS8wIC0gMgogZGVzY3JpcHRpb24gV29ya3N0YXRpb24gKGxhcHRvcCArIElQIHBob25lIGRhaXN5LWNoYWluKQogc3dpdGNocG9ydCBtb2RlIGFjY2Vzcwogc3dpdGNocG9ydCBhY2Nlc3MgdmxhbiAxMTAKIHN3aXRjaHBvcnQgdm9pY2UgdmxhbiAxMjAKIHNwYW5uaW5nLXRyZWUgcG9ydGZhc3QKIQppbnRlcmZhY2UgRXRoZXJuZXQxLzMKIGRlc2NyaXB0aW9uIENDVFYgLSBtYXkgb25seSByZWFjaCB0aGUgTlZSIHZpYSBBQ0wgb24gY29yZS9maXJld2FsbAogc3dpdGNocG9ydCBtb2RlIGFjY2Vzcwogc3dpdGNocG9ydCBhY2Nlc3MgdmxhbiAxNDAKIHNwYW5uaW5nLXRyZWUgcG9ydGZhc3QKIQppbnRlcmZhY2UgRXRoZXJuZXQyLzAKIGRlc2NyaXB0aW9uIFVuaUZpIFU2IEVudGVycHJpc2UgQVAgKGluIHRoZSBsYWIgcmVwbGFjZWQgYnkgYSBzaW11bGF0ZWQgV2ktRmkgUEMvaG9zdCkKIHN3aXRjaHBvcnQgbW9kZSB0cnVuawogc3dpdGNocG9ydCB0cnVuayBuYXRpdmUgdmxhbiAxMAogc3dpdGNocG9ydCB0cnVuayBhbGxvd2VkIHZsYW4gMTAsMTMwLDMwCiEKaW50ZXJmYWNlIHJhbmdlIEV0aGVybmV0Mi8xIC0gMwogZGVzY3JpcHRpb24gVW51c2VkIHBvcnQgLSBzaHV0IGRvd24gaW50byBxdWFyYW50aW5lCiBzd2l0Y2hwb3J0IG1vZGUgYWNjZXNzCiBzd2l0Y2hwb3J0IGFjY2VzcyB2bGFuIDk5OQogc2h1dGRvd24KIQplbmQK" download>Access Switch Template</a> — Floor 1 example, duplicate for Floors 2–10.</li>
+          <li><a href="data:application/octet-stream;base64,dmxhbl9pZCxuYW1lLG5ldHdvcmssZ2F0ZXdheSxkaGNwX3JhbmdlLG5vdGVzCjEwLE1HTVQsMTAuMC4wLjAvMjQsMTAuMC4wLjEsc3RhdGljLAoyMCxTRVJWRVIsMTAuMC4xMC4wLzI0LDEwLjAuMTAuMSxzdGF0aWMsCjIxLFNUT1JBR0UtTlZSLDEwLjAuMjEuMC8yNCwxMC4wLjIxLjEsc3RhdGljLAozMCxHVUVTVCwxMC4wLjMwLjAvMjMsMTAuMC4zMC4xLDEwLjAuMzAuMTAwIC0gMTAuMC4zMC4yMDAsCjQwLFZDLDEwLjAuNDAuMC8yNCwxMC4wLjQwLjEsMTAuMC40MC4xMDAgLSAxMC4wLjQwLjIwMCwKNTAsUFJJTlRFUiwxMC4wLjUwLjAvMjQsMTAuMC41MC4xLDEwLjAuNTAuMTAwIC0gMTAuMC41MC4yMDAsCjExMCxVU0VSLUxUMSwxMC4xLjEwLjAvMjQsMTAuMS4xMC4xLDEwLjEuMTAuMTAwIC0gMTAuMS4xMC4yMDAsCjEyMCxWT0lQLUxUMSwxMC4xLjIwLjAvMjQsMTAuMS4yMC4xLDEwLjEuMjAuMTAwIC0gMTAuMS4yMC4yMDAsCjEzMCxXSUZJLVNUQUZGLUxUMSwxMC4xLjMwLjAvMjQsMTAuMS4zMC4xLDEwLjEuMzAuMTAwIC0gMTAuMS4zMC4yMDAsCjE0MCxDQ1RWLUxUMSwxMC4xLjQwLjAvMjQsMTAuMS40MC4xLDEwLjEuNDAuMTAwIC0gMTAuMS40MC4yMDAsCjIxMCxVU0VSLUxUMiwxMC4yLjEwLjAvMjQsMTAuMi4xMC4xLDEwLjIuMTAuMTAwIC0gMTAuMi4xMC4yMDAsCjIyMCxWT0lQLUxUMiwxMC4yLjIwLjAvMjQsMTAuMi4yMC4xLDEwLjIuMjAuMTAwIC0gMTAuMi4yMC4yMDAsCjIzMCxXSUZJLVNUQUZGLUxUMiwxMC4yLjMwLjAvMjQsMTAuMi4zMC4xLDEwLjIuMzAuMTAwIC0gMTAuMi4zMC4yMDAsCjI0MCxDQ1RWLUxUMiwxMC4yLjQwLjAvMjQsMTAuMi40MC4xLDEwLjIuNDAuMTAwIC0gMTAuMi40MC4yMDAsCjMxMCxVU0VSLUxUMywxMC4zLjEwLjAvMjQsMTAuMy4xMC4xLDEwLjMuMTAuMTAwIC0gMTAuMy4xMC4yMDAsCjMyMCxWT0lQLUxUMywxMC4zLjIwLjAvMjQsMTAuMy4yMC4xLDEwLjMuMjAuMTAwIC0gMTAuMy4yMC4yMDAsCjMzMCxXSUZJLVNUQUZGLUxUMywxMC4zLjMwLjAvMjQsMTAuMy4zMC4xLDEwLjMuMzAuMTAwIC0gMTAuMy4zMC4yMDAsCjM0MCxDQ1RWLUxUMywxMC4zLjQwLjAvMjQsMTAuMy40MC4xLDEwLjMuNDAuMTAwIC0gMTAuMy40MC4yMDAsCjQxMCxVU0VSLUxUNCwxMC40LjEwLjAvMjQsMTAuNC4xMC4xLDEwLjQuMTAuMTAwIC0gMTAuNC4xMC4yMDAsCjQyMCxWT0lQLUxUNCwxMC40LjIwLjAvMjQsMTAuNC4yMC4xLDEwLjQuMjAuMTAwIC0gMTAuNC4yMC4yMDAsCjQzMCxXSUZJLVNUQUZGLUxUNCwxMC40LjMwLjAvMjQsMTAuNC4zMC4xLDEwLjQuMzAuMTAwIC0gMTAuNC4zMC4yMDAsCjQ0MCxDQ1RWLUxUNCwxMC40LjQwLjAvMjQsMTAuNC40MC4xLDEwLjQuNDAuMTAwIC0gMTAuNC40MC4yMDAsCjUxMCxVU0VSLUxUNSwxMC41LjEwLjAvMjQsMTAuNS4xMC4xLDEwLjUuMTAuMTAwIC0gMTAuNS4xMC4yMDAsCjUyMCxWT0lQLUxUNSwxMC41LjIwLjAvMjQsMTAuNS4yMC4xLDEwLjUuMjAuMTAwIC0gMTAuNS4yMC4yMDAsCjUzMCxXSUZJLVNUQUZGLUxUNSwxMC41LjMwLjAvMjQsMTAuNS4zMC4xLDEwLjUuMzAuMTAwIC0gMTAuNS4zMC4yMDAsCjU0MCxDQ1RWLUxUNSwxMC41LjQwLjAvMjQsMTAuNS40MC4xLDEwLjUuNDAuMTAwIC0gMTAuNS40MC4yMDAsCjYxMCxVU0VSLUxUNiwxMC42LjEwLjAvMjQsMTAuNi4xMC4xLDEwLjYuMTAuMTAwIC0gMTAuNi4xMC4yMDAsCjYyMCxWT0lQLUxUNiwxMC42LjIwLjAvMjQsMTAuNi4yMC4xLDEwLjYuMjAuMTAwIC0gMTAuNi4yMC4yMDAsCjYzMCxXSUZJLVNUQUZGLUxUNiwxMC42LjMwLjAvMjQsMTAuNi4zMC4xLDEwLjYuMzAuMTAwIC0gMTAuNi4zMC4yMDAsCjY0MCxDQ1RWLUxUNiwxMC42LjQwLjAvMjQsMTAuNi40MC4xLDEwLjYuNDAuMTAwIC0gMTAuNi40MC4yMDAsCjcxMCxVU0VSLUxUNywxMC43LjEwLjAvMjQsMTAuNy4xMC4xLDEwLjcuMTAuMTAwIC0gMTAuNy4xMC4yMDAsCjcyMCxWT0lQLUxUNywxMC43LjIwLjAvMjQsMTAuNy4yMC4xLDEwLjcuMjAuMTAwIC0gMTAuNy4yMC4yMDAsCjczMCxXSUZJLVNUQUZGLUxUNywxMC43LjMwLjAvMjQsMTAuNy4zMC4xLDEwLjcuMzAuMTAwIC0gMTAuNy4zMC4yMDAsCjc0MCxDQ1RWLUxUNywxMC43LjQwLjAvMjQsMTAuNy40MC4xLDEwLjcuNDAuMTAwIC0gMTAuNy40MC4yMDAsCjgxMCxVU0VSLUxUOCwxMC44LjEwLjAvMjQsMTAuOC4xMC4xLDEwLjguMTAuMTAwIC0gMTAuOC4xMC4yMDAsCjgyMCxWT0lQLUxUOCwxMC44LjIwLjAvMjQsMTAuOC4yMC4xLDEwLjguMjAuMTAwIC0gMTAuOC4yMC4yMDAsCjgzMCxXSUZJLVNUQUZGLUxUOCwxMC44LjMwLjAvMjQsMTAuOC4zMC4xLDEwLjguMzAuMTAwIC0gMTAuOC4zMC4yMDAsCjg0MCxDQ1RWLUxUOCwxMC44LjQwLjAvMjQsMTAuOC40MC4xLDEwLjguNDAuMTAwIC0gMTAuOC40MC4yMDAsCjkxMCxVU0VSLUxUOSwxMC45LjEwLjAvMjQsMTAuOS4xMC4xLDEwLjkuMTAuMTAwIC0gMTAuOS4xMC4yMDAsCjkyMCxWT0lQLUxUOSwxMC45LjIwLjAvMjQsMTAuOS4yMC4xLDEwLjkuMjAuMTAwIC0gMTAuOS4yMC4yMDAsCjkzMCxXSUZJLVNUQUZGLUxUOSwxMC45LjMwLjAvMjQsMTAuOS4zMC4xLDEwLjkuMzAuMTAwIC0gMTAuOS4zMC4yMDAsCjk0MCxDQ1RWLUxUOSwxMC45LjQwLjAvMjQsMTAuOS40MC4xLDEwLjkuNDAuMTAwIC0gMTAuOS40MC4yMDAsCjEwMTAsVVNFUi1MVDEwLDEwLjEwLjEwLjAvMjQsMTAuMTAuMTAuMSwxMC4xMC4xMC4xMDAgLSAxMC4xMC4xMC4yMDAsCjEwMjAsVk9JUC1MVDEwLDEwLjEwLjIwLjAvMjQsMTAuMTAuMjAuMSwxMC4xMC4yMC4xMDAgLSAxMC4xMC4yMC4yMDAsCjEwMzAsV0lGSS1TVEFGRi1MVDEwLDEwLjEwLjMwLjAvMjQsMTAuMTAuMzAuMSwxMC4xMC4zMC4xMDAgLSAxMC4xMC4zMC4yMDAsCjEwNDAsQ0NUVi1MVDEwLDEwLjEwLjQwLjAvMjQsMTAuMTAuNDAuMSwxMC4xMC40MC4xMDAgLSAxMC4xMC40MC4yMDAsCg==" download>VLAN &amp; IP Plan (CSV)</a> — all 46 VLANs with DHCP ranges.</li>
+        </ul>
+        <h3 style="margin-top:16px">Lab Test Scenarios</h3>
+        <ul class="check-list">
+          <li><span class="ck">1</span><span><b>Inter-floor ping</b> Fl.1 → Fl.5: &lt;2 ms, 0% loss.</span></li>
+          <li><span class="ck">2</span><span><b>CCTV &amp; Guest isolation</b> — CCTV reaches only the NVR; guests only the internet.</span></li>
+          <li><span class="ck">3</span><span><b>ISP failover</b> — take down ISP 1, traffic shifts in &lt;30 seconds.</span></li>
+          <li><span class="ck">4</span><span><b>Core failover</b> — take down Core-1, HSRP gateway moves in &lt;5 seconds.</span></li>
+          <li><span class="ck">5</span><span><b>Monitoring</b> — take down 1 access switch, a Zabbix/LibreNMS alert appears &amp; is recorded in syslog.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="exec">
+      <h3>Executive Summary</h3>
+      <p>This design serves 736 drops and 1,672 endpoints with a redundant Collapsed Core architecture: 2× L3 cores, Palo Alto PA-460 HA, dual 800 Mbps ISPs, 10 Gbps uplinks per floor, 46 isolated VLANs, and 44 Wi-Fi 6E APs. A 12-week implementation with a Floor 1 pilot and full failover testing. Recommended CAPEX IDR 4.76 billion (core only IDR 3.48 billion), OPEX IDR 787M/year, 3-year TCO IDR 7.12 billion. Next steps: full NAC and a centralized monitoring dashboard in Year 1, primary ISP upgrade to 1 Gbps in Year 2, and evaluation of Wi-Fi 7 and 25G uplinks in Years 3–5.</p>
+      <p><b>Reference standards:</b> TIA/EIA-568 &amp; ISO/IEC 11801 (structured cabling) · IEEE 802.3ab/ae (Ethernet &amp; 10G fiber) · 802.3at/bt (PoE) · 802.11ax (Wi-Fi 6/6E) · 802.1Q/802.1X (VLAN &amp; authentication) · 802.3ad/802.1w (LACP &amp; RSTP).</p>
+    </div>
+    <p style="margin-top:18px">Network design project portfolio — Viky Harpen Simboh, ST. The dashboard on this page is a <b>monitoring simulation</b> of the proposed design (traffic data is generated in the browser following the design load profile), not a connection to production devices. The full proposal document (30 pages, PDF) is available separately.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var css = getComputedStyle(document.documentElement);
+  var C = {
+    accent: css.getPropertyValue('--accent').trim() || '#0e6b4f',
+    blue: css.getPropertyValue('--blue').trim() || '#1d5fae',
+    amber: css.getPropertyValue('--amber').trim() || '#b45309',
+    red: css.getPropertyValue('--red').trim() || '#b42318',
+    grid: css.getPropertyValue('--chart-grid').trim() || '#dde3da',
+    ink3: css.getPropertyValue('--ink-3').trim() || '#6b7a71'
+  };
+
+  /* ================= STATE ================= */
+  var S = {
+    isp1Down:false, fwDown:false, fwFailingOverUntil:0, coreDown:false, upsTest:false,
+    upsBattery:100, tick:0, start:Date.now(),
+    wanTotal:0, isp1:0, isp2:0, lan:0, wifi:0
+  };
+  var H1=[], H2=[], HIST=60;
+  for(var i=0;i<HIST;i++){ H1.push(0); H2.push(0); }
+
+  function nowWIB(){
+    try{ return new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+    catch(e){ var d=new Date(); return d.toTimeString().slice(0,8); }
+  }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+
+  /* ================= LOG ================= */
+  var logEl = $('eventLog');
+  function addLog(sev, msg){
+    var d = document.createElement('div');
+    d.innerHTML = '<span class="t">' + nowWIB() + '</span> <span class="sev-' + sev + '">' +
+      ({info:'INFO',ok:'OK',warn:'WARN',crit:'CRIT'})[sev] + '</span> ' + msg;
+    logEl.insertBefore(d, logEl.firstChild);
+    while(logEl.children.length > 42) logEl.removeChild(logEl.lastChild);
+  }
+  var ambient = [
+    ['info','UniFi: client roamed AP-Fl4-02 → AP-Fl4-03 (802.11r, 42 ms)'],
+    ['info','DHCP: new lease 10.7.30.142 for Staff Wi-Fi client, Fl.7'],
+    ['ok','Core 1 & Core 2 configuration backups saved to the syslog server'],
+    ['info','Palo Alto: 128 new sessions/min · 0 threat events in the last 5 minutes'],
+    ['info','SNMP: Core 2 temperature 41°C · Access Fl.9-A CPU 23%'],
+    ['ok','NVR: 80/80 CCTV streams recording · storage 61% used'],
+    ['info','802.1X: authentication succeeded — domain laptop Fl.2 (certificate)'],
+    ['info','Captive portal: new guest voucher issued by reception (8 hours)'],
+    ['warn','UniFi: 5 GHz channel utilization on Fl.6 reached 58% — within normal threshold'],
+    ['ok','NTP sync on all network devices: offset <2 ms']
+  ];
+
+  /* ================= DEVICES ================= */
+  function pill(txt, cls){ return '<span class="pill ' + cls + '">' + txt + '</span>'; }
+  function renderDevices(){
+    var fwActive = S.fwDown ? 'PA-460 #2' : 'PA-460 #1';
+    var failing = Date.now() < S.fwFailingOverUntil;
+    var rows = [];
+    if(failing){
+      rows.push({n:'Palo Alto HA', d:'Failover in progress — session sync active', r:pill('FAILOVER','warn')});
+    } else if(S.fwDown){
+      rows.push({n:'PA-460 #1 (Primary)', d:'Down — traffic taken over by the standby unit', r:pill('DOWN','down')});
+      rows.push({n:'PA-460 #2 (Standby → Active)', d:'Now processing all traffic · sessions intact', r:pill('ACTIVE','ok')});
+    } else {
+      rows.push({n:'PA-460 #1 (Primary)', d:'Active · Threat Prevention ±1 Gbps', r:pill('ACTIVE','ok')});
+      rows.push({n:'PA-460 #2 (Standby)', d:'HA standby · session sync normal', r:pill('STANDBY','idle')});
+    }
+    rows.push({n:'Core Switch 1', d: S.coreDown ? 'Down — IDFs running via Core 2' : 'MLAG peer · inter-VLAN routing', r: S.coreDown ? pill('DOWN','down') : pill('UP','ok')});
+    rows.push({n:'Core Switch 2', d: S.coreDown ? 'Carrying all floor aggregation' : 'MLAG peer · root RSTP secondary', r:pill('UP','ok')});
+    rows.push({n:'IDFs Fl.1–10 (20 switches)', d: S.coreDown ? 'Effective uplink 1×10 Gbps per floor (of 2×10G)' : '2×10 Gbps LACP uplink per floor', r:pill('UP','ok')});
+    rows.push({n:'UniFi Access Points', d:'44 APs · Wi-Fi 6E · normal channel utilization', r:pill('44/44 UP','ok')});
+    rows.push({n:'NVR & CCTV', d:'80 cameras · 320 Mbps continuous · 30-day retention', r:pill('REC','ok')});
+    rows.push({n:'UPS MDF 6 kVA', d: S.upsTest ? ('Mains power out — battery ' + Math.round(S.upsBattery) + '% · estimated ' + Math.max(1,Math.round(S.upsBattery*0.6)) + ' min remaining') : 'Mains normal · battery 100% · 60 min runtime', r: S.upsTest ? pill('ON BATTERY','warn') : pill('ONLINE','ok')});
+    $('devList').innerHTML = rows.map(function(r){
+      return '<div class="dev"><div><div class="name">' + r.n + '</div><div class="detail">' + r.d + '</div></div><div class="right">' + r.r + '</div></div>';
+    }).join('');
+    $('liveDot').className = 'dot pulse' + ((S.isp1Down||S.fwDown||S.coreDown) ? ' warn' : '');
+    $('liveText').textContent = (S.isp1Down||S.fwDown||S.coreDown) ? 'LIVE · Degraded mode — redundancy active' : 'LIVE · Monitoring simulation active';
+  }
+
+  /* ================= CHART ================= */
+  var cv = $('wanChart'), ctx = cv.getContext('2d');
+  function drawChart(){
+    var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio||1;
+    if(cv.width !== Math.round(w*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    var max = 850, padL = 6, padR = 6, padT = 12, padB = 18;
+    var iw = w - padL - padR, ih = h - padT - padB;
+    function Y(v){ return padT + ih - (v/max)*ih; }
+    function X(i){ return padL + (i/(HIST-1))*iw; }
+    ctx.strokeStyle = C.grid; ctx.fillStyle = C.ink3; ctx.lineWidth = 1;
+    ctx.font = '11px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
+    [0,200,400,600,800].forEach(function(v){
+      ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w-padR, Y(v)); ctx.stroke();
+      ctx.fillText(v + '', padL + 2, Y(v) - 3);
+    });
+    /* capacity dashed */
+    ctx.strokeStyle = C.amber; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(padL, Y(800)); ctx.lineTo(w-padR, Y(800)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.amber; ctx.textAlign = 'right';
+    ctx.fillText('capacity 800', w - padR - 2, Y(800) - 4);
+    ctx.textAlign = 'left';
+    function series(arr, color, fill){
+      ctx.beginPath();
+      arr.forEach(function(v,i){ if(i===0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v)); });
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+      if(fill){
+        ctx.lineTo(X(arr.length-1), Y(0)); ctx.lineTo(X(0), Y(0)); ctx.closePath();
+        ctx.globalAlpha = .12; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+    series(H2, C.blue, false);
+    series(H1, C.accent, true);
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('−2 min', padL + 2, h - 4);
+    ctx.textAlign = 'right'; ctx.fillText('now', w - padR - 2, h - 4); ctx.textAlign = 'left';
+  }
+
+  /* ================= SIM ENGINE ================= */
+  function step(){
+    S.tick++;
+    var failing = Date.now() < S.fwFailingOverUntil;
+    /* demand oscillates like a busy-hour profile */
+    var demand = 660 * (0.86 + 0.14 * Math.sin(S.tick/22)) + rnd(-28, 28);
+    demand = clamp(demand, 380, 760);
+    var total, isp1, isp2;
+    if(failing){ total = rnd(0, 30); isp1 = 0; isp2 = total; }
+    else if(S.isp1Down){ isp1 = 0; isp2 = Math.min(300, demand); total = isp2; }
+    else { isp1 = Math.round(demand * 0.625); isp2 = Math.round(demand * 0.375); total = isp1 + isp2; }
+    S.isp1 = isp1; S.isp2 = isp2; S.wanTotal = total;
+    H1.push(isp1); H1.shift(); H2.push(isp2); H2.shift();
+
+    var perFloor = rnd(0.85, 1.3);
+    S.lan = (10 * perFloor + rnd(3.5, 5.5)) * (S.coreDown ? 0.97 : 1);
+    S.wifi = Math.round(clamp(830 + Math.sin(S.tick/17)*70 + rnd(-25,25), 500, 1050));
+
+    if(S.upsTest){ S.upsBattery = Math.max(4, S.upsBattery - 0.55); }
+    else { S.upsBattery = Math.min(100, S.upsBattery + 2); }
+
+    /* KPI render */
+    $('kpiWan').textContent = Math.round(total);
+    var pct = total/800*100;
+    var bar = $('kpiWanBar'); bar.style.width = clamp(pct,0,100) + '%';
+    bar.className = pct > 88 ? 'crit' : (pct > 72 ? 'hot' : '');
+    var sub = $('kpiWanSub');
+    if(failing){ sub.textContent = 'Firewall failover in progress — traffic paused briefly'; sub.className = 'sub bad'; }
+    else if(S.isp1Down){ sub.textContent = 'ISP 1 DOWN — all traffic on ISP 2 (' + Math.round(isp2/300*100) + '% of 300 Mbps) · QoS prioritizing VoIP & VC'; sub.className = 'sub bad'; }
+    else { sub.textContent = 'ISP 1: ' + Math.round(isp1) + ' Mbps · ISP 2: ' + Math.round(isp2) + ' Mbps · utilization ' + Math.round(pct) + '%'; sub.className = 'sub' + (pct > 80 ? ' warn' : ''); }
+    $('lgIsp1').textContent = S.isp1Down ? 'DOWN' : Math.round(isp1) + ' Mbps';
+    $('lgIsp2').textContent = Math.round(isp2) + ' Mbps';
+
+    $('kpiLan').textContent = S.lan.toFixed(1);
+    $('kpiLanBar').style.width = clamp(S.lan/40*100,0,100) + '%';
+    $('kpiLanSub').textContent = S.coreDown ? 'Core 1 DOWN — aggregation via Core 2 only, floors stay online' : '10 floors + servers · 40 Gbps core capacity';
+    $('kpiLanSub').className = 'sub' + (S.coreDown ? ' warn' : '');
+
+    $('kpiWifi').textContent = S.wifi.toLocaleString('en-US');
+    $('kpiWifiBar').style.width = clamp(S.wifi/1100*100,0,100) + '%';
+
+    var el = Math.floor((Date.now() - S.start)/1000);
+    var hh = String(Math.floor(el/3600)).padStart(2,'0'), mm = String(Math.floor(el%3600/60)).padStart(2,'0'), ss = String(el%60).padStart(2,'0');
+    $('kpiUptime').textContent = hh + ':' + mm + ':' + ss;
+    $('kpiClock').textContent = nowWIB();
+
+    renderDevices();
+    drawChart();
+    if(S.tick % 7 === 0){ var a = ambient[Math.floor(Math.random()*ambient.length)]; addLog(a[0], a[1]); }
+  }
+
+  /* ================= FAILOVER CONTROLS ================= */
+  function setStatus(html){ $('failoverStatus').innerHTML = html; }
+  function normalStatus(){
+    var issues = [];
+    if(S.isp1Down) issues.push('ISP 1 still down');
+    if(S.fwDown) issues.push('firewall running on the standby unit');
+    if(S.coreDown) issues.push('Core 1 still down');
+    if(S.upsTest) issues.push('MDF running on UPS battery');
+    if(!issues.length) setStatus('<strong>Normal condition.</strong> All redundant paths on standby: active-active dual ISP, firewall HA <span class="mono">&lt;10 s</span>, dual-core MLAG, 2×10 Gbps LACP floor uplinks.');
+    else setStatus('<strong>Degraded mode:</strong> ' + issues.join(' · ') + '. Services keep running on redundant paths — restore the component to return to normal.');
+  }
+  $('btnIsp1').addEventListener('click', function(){
+    S.isp1Down = !S.isp1Down;
+    this.setAttribute('aria-pressed', S.isp1Down);
+    this.textContent = S.isp1Down ? 'Restore ISP 1' : 'Take Down ISP 1 (500 Mbps)';
+    if(S.isp1Down){ addLog('crit','ISP 1 (500 Mbps) DOWN — no signal on the fiber link'); addLog('warn','Palo Alto PBF: all traffic rerouted to ISP 2 within 18 seconds'); addLog('warn','QoS active: VoIP (DSCP EF) & VC prioritized on the 300 Mbps path'); n8nDispatch('wf1Status','isp_failover','ISP-1','critical','ISP 1 down, traffic moved to ISP 2 (300 Mbps)'); }
+    else { addLog('ok','ISP 1 restored — 500:300 load balancing active again'); }
+    normalStatus(); step();
+  });
+  $('btnFw').addEventListener('click', function(){
+    S.fwDown = !S.fwDown;
+    this.setAttribute('aria-pressed', S.fwDown);
+    this.textContent = S.fwDown ? 'Restore Primary Firewall' : 'Take Down Active Firewall';
+    S.fwFailingOverUntil = Date.now() + 6000;
+    if(S.fwDown){ addLog('crit','PA-460 #1 (Primary) not responding to HA heartbeat'); addLog('warn','HA failover: PA-460 #2 taking over sessions — target <10 seconds'); setTimeout(function(){ addLog('ok','Failover completed in 7.8 seconds — 0 VPN sessions dropped, traffic normal via PA-460 #2'); n8nDispatch('wf1Status','firewall_failover','PA-460-1','critical','HA failover completed — PA-460 #2 now active'); normalStatus(); }, 6500); }
+    else { addLog('warn','PA-460 #1 back online — HA preempt, failback scheduled outside busy hours'); setTimeout(function(){ addLog('ok','Failback completed — PA-460 #1 active again'); normalStatus(); }, 6500); }
+    setStatus('<strong>Firewall failover in progress…</strong> The standby unit is syncing sessions and taking over traffic. Watch the WAN chart: traffic dips briefly, then recovers.');
+    step();
+  });
+  $('btnCore').addEventListener('click', function(){
+    S.coreDown = !S.coreDown;
+    this.setAttribute('aria-pressed', S.coreDown);
+    this.textContent = S.coreDown ? 'Restore Core 1' : 'Take Down Core 1';
+    if(S.coreDown){ addLog('crit','Core Switch 1 DOWN (MDF)'); addLog('ok','MLAG: all IDFs stay online via Core 2 — 0 floors affected, <5 packets lost during RSTP convergence'); n8nDispatch('wf1Status','core_down','CORE-1','critical','Core Switch 1 down — IDFs running via Core 2'); }
+    else { addLog('ok','Core Switch 1 restored — MLAG peer sync complete, 2×10G LACP per floor active again'); }
+    normalStatus(); step();
+  });
+  $('btnUps').addEventListener('click', function(){
+    S.upsTest = !S.upsTest;
+    this.setAttribute('aria-pressed', S.upsTest);
+    this.textContent = S.upsTest ? 'Reconnect Mains Power' : 'Test MDF UPS (cut mains power)';
+    if(S.upsTest){ S.upsBattery = 100; addLog('warn','MDF mains power out — 6 kVA UPS taking over Core, Firewall, Server, and NVR load'); addLog('info','SNMP trap sent: UPS on battery · estimated runtime 60 minutes'); n8nDispatch('wf3Status','ups_on_battery','UPS-MDF','warning','MDF UPS on battery — ticket workflow triggered'); }
+    else { addLog('ok','MDF mains normal — UPS back online, battery recharging'); }
+    normalStatus(); step();
+  });
+
+  /* ================= FLOORS / TOPOLOGY ================= */
+  var floors = [];
+  for(var f=10; f>=1; f--) floors.push({id:'lt'+f, kind:'floor', n:f, label:'Floor ' + f});
+  floors.push({id:'lobi', kind:'lobi', label:'Lobby'});
+  floors.push({id:'mdf', kind:'mdf', label:'MDF · Server Room'});
+  var selFloor = 'lt1';
+  var bList = $('buildingList');
+  bList.innerHTML = floors.map(function(fl){
+    return '<button class="floor-btn" data-floor="' + fl.id + '" aria-pressed="' + (fl.id===selFloor) + '"><span class="dot" data-dot="' + fl.id + '"></span><span class="fl">' + fl.label + '</span><span class="fm">' + (fl.kind==='floor' ? '70 drops · 2 switches' : fl.kind==='lobi' ? '12 drops · 4 APs' : '2× 42U racks') + '</span></button>';
+  }).join('');
+  function vlanRow(id, name, net, isi){
+    return '<tr><td class="mono">' + id + '</td><td>' + name + '</td><td class="mono">' + net + '</td><td>' + isi + '</td></tr>';
+  }
+  function renderFloor(){
+    var el = $('floorDetail');
+    bList.querySelectorAll('.floor-btn').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-floor')===selFloor); });
+    if(selFloor === 'mdf'){
+      el.innerHTML = '<h3>MDF — Floor 1, Server Room</h3><p class="sub">2× 42U racks · 24/7 AC at 20–22°C · restricted access · grounding to the building main bar</p>' +
+      '<div class="kv-grid"><div class="kv"><b>2× 42U</b><span>Rack A: core/FW/servers · Rack B: patch & UPS</span></div><div class="kv"><b>24</b><span>Server & management drops</span></div><div class="kv"><b>6 kVA</b><span>Online UPS · 60-minute backup</span></div><div class="kv"><b>2× PA-460</b><span>HA Active-Passive</span></div><div class="kv"><b>41.4 TB</b><span>Usable NVR storage (RAID 5)</span></div><div class="kv"><b>12</b><span>Physical/virtual servers (ASSUMPTION)</span></div></div>' +
+      '<table class="mini-table"><thead><tr><th>VLAN</th><th>Name</th><th>Network</th><th>Contents</th></tr></thead><tbody>' +
+      vlanRow(10,'MGMT','10.0.0.0/24','Switches, APs, firewall, UPS — access only from admin IPs') +
+      vlanRow(20,'SERVER','10.0.10.0/24','AD/DNS/DHCP, RADIUS, UniFi controller, NMS, syslog') +
+      vlanRow(21,'STORAGE-NVR','10.0.21.0/24','128ch NVR, NAS, backup') +
+      vlanRow(40,'VC','10.0.40.0/24','20 video-conference meeting rooms (IP reservations)') +
+      vlanRow(50,'PRINTER','10.0.50.0/24','20 network printers (static IPs)') +
+      '</tbody></table>';
+      return;
+    }
+    if(selFloor === 'lobi'){
+      el.innerHTML = '<h3>Lobby</h3><p class="sub">Public area — drops connect to the Floor 1 IDF via Cat6A (max. 90 m)</p>' +
+      '<div class="kv-grid"><div class="kv"><b>12</b><span>Network drops (ASSUMPTION)</span></div><div class="kv"><b>4</b><span>UniFi APs (staff + guest)</span></div><div class="kv"><b>VLAN 30</b><span>Guest /23 — captive portal</span></div></div>' +
+      '<table class="mini-table"><thead><tr><th>VLAN</th><th>Name</th><th>Network</th><th>Contents</th></tr></thead><tbody>' +
+      vlanRow(30,'GUEST','10.0.30.0/23','Guest Wi-Fi — internet only, client isolation, 10 Mbps limit, 8-hour vouchers') +
+      vlanRow(140,'CCTV-LT1','10.1.40.0/24','Lobby CCTV shares the Floor 1 CCTV VLAN → NVR') +
+      '</tbody></table>';
+      return;
+    }
+    var n = parseInt(selFloor.replace('lt',''), 10);
+    var base = n * 100;
+    el.innerHTML = '<h3>Floor ' + n + ' — IDF ' + n + '</h3><p class="sub">18U rack · 2× 48-port PoE+ access switches (720W) · 2×10 Gbps LACP uplinks to Core 1 &amp; Core 2 · 1500VA UPS (30 min)</p>' +
+    '<div class="kv-grid"><div class="kv"><b>70</b><span>Cat6A drops (50 workstations, 2 printers, 8 CCTV, 2 VC, 8 AP/spare)</span></div><div class="kv"><b>96</b><span>Ports available — spare to grow to 60 users</span></div><div class="kv"><b>510 W</b><span>PoE load (phones 350W + APs 64W + CCTV 96W)</span></div><div class="kv"><b>4</b><span>U6 Enterprise APs · 15–20% overlap</span></div><div class="kv"><b>~1.1 Gbps</b><span>Realistic peak uplink per floor</span></div><div class="kv"><b>32 Mbps</b><span>This floor\'s CCTV traffic to the NVR</span></div></div>' +
+    '<table class="mini-table"><thead><tr><th>VLAN</th><th>Name</th><th>Network</th><th>Contents</th></tr></thead><tbody>' +
+    vlanRow(base+10, 'USER-LT'+n, '10.'+n+'.10.0/24', '50 laptops (IP phone daisy-chain)') +
+    vlanRow(base+20, 'VOIP-LT'+n, '10.'+n+'.20.0/24', '50 IP phones · QoS DSCP EF') +
+    vlanRow(base+30, 'WIFI-STAFF-LT'+n, '10.'+n+'.30.0/24', 'Phones + laptops on Wi-Fi · WPA3-Enterprise 802.1X') +
+    vlanRow(base+40, 'CCTV-LT'+n, '10.'+n+'.40.0/24', '8 IP CCTV cameras · may only reach the NVR (VLAN 21)') +
+    '</tbody></table>' +
+    '<p class="sub" style="margin-top:12px">Load split: Switch A serves odd-numbered drops + 2 APs + 4 CCTV; Switch B even drops + 2 APs + 4 CCTV + VC + printers — one switch failing does not take down a whole area.</p>';
+  }
+  bList.addEventListener('click', function(e){
+    var b = e.target.closest('.floor-btn'); if(!b) return;
+    selFloor = b.getAttribute('data-floor'); renderFloor();
+  });
+  renderFloor();
+
+  /* ================= VLAN TABLE ================= */
+  var vlanData = [
+    {id:10,name:'MGMT',net:'10.0.0.0/24',gw:'10.0.0.1',isi:'Management of switches, APs, firewall, UPS',type:'central'},
+    {id:20,name:'SERVER',net:'10.0.10.0/24',gw:'10.0.10.1',isi:'Servers, AD/DNS/DHCP, RADIUS',type:'central'},
+    {id:21,name:'STORAGE-NVR',net:'10.0.21.0/24',gw:'10.0.21.1',isi:'NVR, NAS, backup',type:'central'},
+    {id:30,name:'GUEST',net:'10.0.30.0/23',gw:'10.0.30.1',isi:'Guest Wi-Fi — isolated, internet only',type:'central'},
+    {id:40,name:'VC',net:'10.0.40.0/24',gw:'10.0.40.1',isi:'20 video-conference meeting rooms',type:'central'},
+    {id:50,name:'PRINTER',net:'10.0.50.0/24',gw:'10.0.50.1',isi:'20 network printers',type:'central'}
+  ];
+  for(var vf=1; vf<=10; vf++){
+    vlanData.push({id:vf*100+10,name:'USER-LT'+vf,net:'10.'+vf+'.10.0/24',gw:'10.'+vf+'.10.1',isi:'50 laptops, Fl.'+vf,type:'floor'});
+    vlanData.push({id:vf*100+20,name:'VOIP-LT'+vf,net:'10.'+vf+'.20.0/24',gw:'10.'+vf+'.20.1',isi:'50 IP phones, Fl.'+vf,type:'floor'});
+    vlanData.push({id:vf*100+30,name:'WIFI-STAFF-LT'+vf,net:'10.'+vf+'.30.0/24',gw:'10.'+vf+'.30.1',isi:'Phones + laptops on Wi-Fi, Fl.'+vf,type:'floor'});
+    vlanData.push({id:vf*100+40,name:'CCTV-LT'+vf,net:'10.'+vf+'.40.0/24',gw:'10.'+vf+'.40.1',isi:'8 CCTV, Fl.'+vf+' → NVR only',type:'floor'});
+  }
+  var vlanFilter = 'all';
+  function renderVlan(){
+    var q = $('vlanSearch').value.trim().toLowerCase();
+    var rows = vlanData.filter(function(v){
+      if(vlanFilter !== 'all' && v.type !== vlanFilter) return false;
+      if(!q) return true;
+      return (v.name + ' ' + v.net + ' ' + v.isi + ' vlan ' + v.id).toLowerCase().indexOf(q) >= 0;
+    });
+    $('vlanTable').querySelector('tbody').innerHTML = rows.map(function(v){
+      return '<tr><td data-label="VLAN" class="mono">' + v.id + '</td><td data-label="Name"><b>' + v.name + '</b></td><td data-label="Network" class="mono">' + v.net + '</td><td data-label="Gateway" class="mono">' + v.gw + '</td><td data-label="Contents / Function">' + v.isi + '</td></tr>';
+    }).join('') || '<tr><td colspan="5">No VLAN matches your search.</td></tr>';
+    $('vlanCount').textContent = 'Showing ' + rows.length + ' of 46 VLANs';
+  }
+  $('vlanSearch').addEventListener('input', renderVlan);
+  [['fltAll','all'],['fltFloor','floor'],['fltCentral','central']].forEach(function(pair){
+    $(pair[0]).addEventListener('click', function(){
+      vlanFilter = pair[1];
+      ['fltAll','fltFloor','fltCentral'].forEach(function(id){ $(id).setAttribute('aria-pressed', id===pair[0]); });
+      renderVlan();
+    });
+  });
+  renderVlan();
+
+  /* ================= BoQ OPTIONS ================= */
+  var opts = {
+    hemat:   {name:'Budget', val:'IDR 3,950M', note:'U6 Pro Wi-Fi 6 · PA-440 · Cat6 for workstations', extra:'±17% cheaper — sacrifices the 6 GHz band and firewall headroom'},
+    menengah:{name:'Mid-range', val:'IDR 4,755M', note:'U6 Enterprise Wi-Fi 6E · PA-460 HA · Cat6A to all drops · 2× L3 Core', extra:'Core network only IDR 3,481M · +11% VAT = IDR 5,278M'},
+    premium: {name:'Premium', val:'IDR 6,250M', note:'U7 Enterprise Wi-Fi 7 · PA-850 · 25G Core · dual UPS', extra:'Largest headroom for Years 3–5 expansion'}
+  };
+  document.querySelectorAll('[data-opt]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-opt]').forEach(function(b){ b.setAttribute('aria-pressed', b===btn); });
+      var o = opts[btn.getAttribute('data-opt')];
+      $('capexOptName').textContent = o.name;
+      $('capexOptVal').textContent = o.val;
+      $('capexOptNote').textContent = o.extra;
+      $('optNote').textContent = o.note;
+    });
+  });
+
+  /* ================= GANTT ================= */
+  var phases = [
+    {n:'Preparation & site survey', s:'Kick-off, final design, IDF measurements', a:0, d:1, c:''},
+    {n:'Equipment procurement', s:'Critical path — order in Week 1', a:0, d:3, c:'warn'},
+    {n:'MDF & fiber backbone', s:'42U racks, core, firewall, OS2 to 10 IDFs', a:1, d:3, c:''},
+    {n:'IDF + Cat6A Fl.1–5', s:'350 drops · Floor 1 pilot', a:3, d:4, c:'alt'},
+    {n:'IDF + Cat6A Fl.6–10 + Lobby', s:'386 drops', a:6, d:3, c:'alt'},
+    {n:'Configuration', s:'VLANs, 802.1X, Wi-Fi, Palo Alto policy, VPN', a:7, d:3, c:''},
+    {n:'Testing & UAT', s:'Per floor, major findings = 0', a:9, d:2, c:''},
+    {n:'Go-Live & handover', s:'Weekend cutover + handover certificate', a:11, d:1, c:'warn'}
+  ];
+  $('gTicks').innerHTML = [1,3,5,7,9,11,12].map(function(w){
+    return '<span style="left:' + ((w-0.5)/12*100) + '%">Wk ' + w + '</span>';
+  }).join('');
+  $('gRows').innerHTML = phases.map(function(p){
+    return '<div class="g-row"><div class="g-name">' + p.n + '<small>' + p.s + '</small></div><div class="g-track"><div class="g-bar ' + p.c + '" style="left:' + (p.a/12*100) + '%;width:' + (p.d/12*100) + '%"></div></div></div>';
+  }).join('');
+
+  /* ================= COST BARS ================= */
+  var costs = [
+    ['Servers, NVR & endpoints',1419],['Implementation services',738],['Cabling & passive',685],
+    ['Access switching',560],['Firewall & security',540],['Wireless',298],
+    ['Racks & power (UPS)',297],['Core switching',157],['Software licenses',61]
+  ];
+  $('costBars').innerHTML = costs.map(function(c){
+    return '<div class="cost-row"><span>' + c[0] + '</span><span class="bar"><i style="width:' + (c[1]/1419*100) + '%"></i></span><span class="amt">IDR ' + c[1].toLocaleString('en-US') + 'M</span></div>';
+  }).join('');
+
+  /* ================= N8N AUTOMATION ================= */
+  var N8N_BASE = 'http://localhost:5678';
+  var n8nOnline = false;
+  function n8nLog(sev, msg){
+    var el = $('n8nLog'); if(!el) return;
+    var d = document.createElement('div');
+    d.innerHTML = '<span class="t">' + nowWIB() + '</span> <span class="sev-' + sev + '">' +
+      ({info:'INFO',ok:'OK',warn:'WARN',crit:'CRIT'})[sev] + '</span> ' + msg;
+    el.insertBefore(d, el.firstChild);
+    while(el.children.length > 30) el.removeChild(el.lastChild);
+  }
+  function setWf(id, txt, cls){
+    var el = $(id); if(el) el.innerHTML = pill(txt, cls);
+  }
+  function n8nSetOffline(why){
+    n8nOnline = false;
+    var st = $('n8nStatus');
+    if(st){ st.textContent = 'OFFLINE'; st.className = 'pill down'; }
+    n8nLog('warn', 'n8n not reachable from this browser (' + why + ') — start n8n at ' + N8N_BASE + ' and recheck');
+  }
+  function checkN8n(){
+    var st = $('n8nStatus');
+    if(st){ st.textContent = 'CHECKING…'; st.className = 'pill idle'; }
+    var done = false;
+    var timer = setTimeout(function(){ if(!done){ done = true; n8nSetOffline('health check timed out'); } }, 3500);
+    fetch(N8N_BASE + '/healthz', {mode:'no-cors', cache:'no-store'}).then(function(){
+      if(done) return; done = true; clearTimeout(timer);
+      n8nOnline = true;
+      if(st){ st.textContent = 'ONLINE'; st.className = 'pill ok'; }
+      n8nLog('ok', 'n8n reachable at ' + N8N_BASE + ' — GET /healthz responded');
+    }).catch(function(){
+      if(done) return; done = true; clearTimeout(timer);
+      n8nSetOffline('health check failed');
+    });
+  }
+  function n8nDispatch(wfId, event, device, severity, message){
+    var payload = {event:event, device:device, severity:severity, message:message, timestamp:new Date().toISOString()};
+    var path = (wfId === 'wf3Status') ? '/webhook/device-down' : '/webhook/net-alert';
+    n8nLog(severity === 'critical' ? 'crit' : 'info', 'POST ' + path + ' · event=' + event + ' · device=' + device);
+    setWf(wfId, 'RUNNING…', 'warn');
+    fetch(N8N_BASE + path, {method:'POST', mode:'no-cors', body:JSON.stringify(payload)}).then(function(){
+      n8nOnline = true;
+      var st = $('n8nStatus'); if(st){ st.textContent = 'ONLINE'; st.className = 'pill ok'; }
+      setWf(wfId, 'SUCCESS · ' + nowWIB(), 'ok');
+      n8nLog('ok', 'Webhook delivered — n8n executed the workflow for event ' + event);
+    }).catch(function(){
+      setWf(wfId, 'FAILED · ' + nowWIB(), 'down');
+      n8nLog('crit', 'Webhook delivery failed for event ' + event + ' — n8n appears offline; the event is kept in this log only');
+    });
+  }
+  $('btnN8nTest').addEventListener('click', function(){
+    addLog('info', 'n8n: test alert dispatched from the dashboard (workflow 01 · ISP Failover Alert)');
+    n8nDispatch('wf1Status', 'test_alert', 'DASHBOARD', 'info', 'Manual test alert from the portfolio dashboard');
+  });
+  $('btnN8nCheck').addEventListener('click', checkN8n);
+
+  /* ================= START ================= */
+  addLog('ok','Monitoring started — UniFi Network, SNMPv3, and syslog connected');
+  addLog('info','Load profile: office busy hour (design peak 690 Mbps of 800 Mbps)');
+  n8nLog('info', 'Webhook log ready — failover events from the simulator are forwarded to n8n automatically');
+  checkN8n();
+  for(var p=0;p<HIST;p++){
+    var d0 = 640 * (0.86 + 0.14*Math.sin(p/22)) + rnd(-25,25);
+    H1[p] = d0*0.625; H2[p] = d0*0.375;
+  }
+  step();
+  setInterval(step, 2000);
+  window.addEventListener('resize', drawChart);
+})();
+</script>
+</body>
+</html>
