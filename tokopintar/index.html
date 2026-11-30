@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TokoPintar — Aplikasi Kasir POS Modern</title>
+<meta name="description" content="TokoPintar adalah aplikasi kasir POS modern untuk mengelola produk, transaksi cepat, stok otomatis, dan laporan harian dalam satu dashboard." />
+<link rel="canonical" href="https://vikysimbohportofolio.my.id/" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://vikysimbohportofolio.my.id/" />
+<meta property="og:title" content="TokoPintar — Aplikasi Kasir POS Modern" />
+<meta property="og:description" content="Kelola produk, transaksi, pelanggan, dan laporan usaha dalam satu dashboard cepat dan mudah digunakan." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Manrope:wght@400..800&display=swap" rel="stylesheet" />
+<style>
+/* Tema OLED TokoPintar — hitam pekat (#000) + glow violet/cyan, kaca (glassmorphism). Hanya untuk landing page ini. */
+:root {
+  --bg: #000;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.14);
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+  --violet: #a78bfa;
+  --cyan: #22d3ee;
+  --gradient: linear-gradient(135deg, #8b5cf6, #22d3ee);
+  --danger-bg: rgba(127, 29, 29, 0.55);
+  --danger-ink: #fecaca;
+  --danger-line: rgba(248, 113, 113, 0.45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Manrope, "DM Sans", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px 420px at 12% -4%, rgba(139, 92, 246, 0.38), transparent 62%),
+    radial-gradient(720px 460px at 88% 6%, rgba(34, 211, 238, 0.30), transparent 62%),
+    radial-gradient(560px 520px at 50% 112%, rgba(139, 92, 246, 0.20), transparent 62%);
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.top {
+  position: static;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.top-inner { display: flex; align-items: center; gap: 24px; padding: 10px 0; }
+.brand { font-family: "DM Sans", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #fff; white-space: nowrap; }
+.brand span { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Kartu login ringkas di sudut kanan atas header — glassmorphism */
+.login-card {
+  margin-left: auto;
+  width: min(320px, 100%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px 10px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 42px rgba(139, 92, 246, 0.16);
+  backdrop-filter: blur(16px);
+}
+.login-card h2 { margin: 0 0 2px; font-size: 16px; font-family: "DM Sans", sans-serif; }
+#loginForm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.login-field { margin-top: 8px; }
+.login-field label { display: block; font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+.login-field input {
+  width: 100%;
+  /* Perbaikan bug sintaks: menambahkan properti padding yang hilang */
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+}
+.login-field input::placeholder { color: #64748b; }
+.login-field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25); }
+.login-submit { grid-column: 1 / -1; margin-top: 10px; width: 100%; padding: 8px 10px; font-size: 13px; }
+.login-error {
+  display: none;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-line);
+  font-size: 13px;
+}
+.login-help { margin: 10px 0 0; font-size: 12px; color: #94a3b8; }
+.login-help a { color: var(--cyan); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+  background: var(--gradient);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(139, 92, 246, 0.45);
+}
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn-ghost { background: rgba(255, 255, 255, 0.07); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.hero { padding: 64px 0 52px; }
+.hero-grid { max-width: 760px; margin: 0 auto; text-align: center; }
+.hero h1 { font-size: 52px; line-height: 1.05; margin: 0 0 18px; font-family: "DM Sans", sans-serif; letter-spacing: -0.03em; }
+.hero h1 span { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--muted); font-size: 18px; line-height: 1.7; margin: 0 auto 26px; max-width: 640px; }
+.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.hero-points { margin: 28px 0 0; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; list-style: none; padding: 0; }
+.hero-points li { border: 1px solid var(--line); background: var(--surface); color: #e2e8f0; padding: 9px 13px; border-radius: 999px; font-size: 13px; }
+.section { padding: 28px 0 64px; }
+.section h2 { font-family: "DM Sans", sans-serif; font-size: 30px; margin: 0 0 8px; }
+.section .sub { color: var(--muted); margin: 0 0 24px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { border: 1px solid rgba(255, 255, 255, 0.10); background: var(--surface); border-radius: 16px; padding: 20px; }
+.card h3 { margin: 0 0 8px; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); line-height: 1.6; }
+.tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #67e8f9; background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.30); padding: 5px 9px; border-radius: 999px; margin-bottom: 12px; }
+.cta-band { border-radius: 20px; padding: 32px; background: linear-gradient(135deg, #7c3aed, #0891b2); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 18px 48px rgba(124, 58, 237, 0.35); }
+.cta-band h2 { margin: 0 0 6px; font-size: 26px; font-family: "DM Sans", sans-serif; }
+.cta-band p { margin: 0; opacity: 0.92; }
+.cta-band .btn { background: #fff; color: #4c1d95; box-shadow: none; }
+.footer { padding: 28px 0 40px; border-top: 1px solid var(--line); color: #94a3b8; font-size: 14px; }
+.footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footer a { color: var(--cyan); text-decoration: none; }
+.wa-footer { margin: 0; }
+.wa-footer a { color: var(--cyan); text-decoration: none; border: 1px solid rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.12); padding: 6px 12px; border-radius: 999px; box-shadow: 0 0 18px rgba(34, 211, 238, 0.18); }
+.wa-footer a:hover { color: #fff; border-color: var(--cyan); }
+.wa-help:hover { text-decoration: underline; }
+/* Widget chat Asisten TokoPintar — bubble mengambang pojok kanan bawah */
+.chat-fab { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer; background: var(--gradient); color: #fff; font-size: 26px; box-shadow: 0 10px 26px rgba(139, 92, 246, 0.55), 0 0 24px rgba(34, 211, 238, 0.25); display: flex; align-items: center; justify-content: center; }
+.chat-fab:hover { filter: brightness(1.08); }
+.chat-panel { position: fixed; right: 20px; bottom: 88px; z-index: 1000; width: min(360px, calc(100vw - 32px)); height: min(520px, calc(100dvh - 120px)); display: flex; flex-direction: column; background: rgba(10, 10, 15, 0.92); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 42px rgba(139, 92, 246, 0.18); backdrop-filter: blur(16px); overflow: hidden; }
+.chat-panel[hidden] { display: none; }
+.chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(34, 211, 238, 0.22)); border-bottom: 1px solid var(--line); }
+.chat-header strong { display: block; font-size: 15px; font-family: "DM Sans", sans-serif; }
+.chat-header span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.chat-close { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+.chat-close:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.chat-msg { max-width: 85%; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-line; word-break: break-word; }
+.chat-msg a { color: var(--cyan); }
+.chat-msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.chat-msg.user { align-self: flex-end; background: linear-gradient(135deg, #7c3aed, #0891b2); color: #fff; border-bottom-right-radius: 4px; }
+.chat-msg.typing { color: var(--muted); font-style: italic; }
+.chat-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px 10px; }
+.chat-chips button { border: 1px solid rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.12); color: #ddd6fe; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+.chat-chips button:hover { border-color: var(--cyan); color: #fff; }
+.chat-input-row { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.chat-input-row input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.45); color: var(--ink); font-size: 14px; outline: none; }
+.chat-input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25); }
+.chat-input-row button { width: 42px; border: none; border-radius: 10px; background: var(--gradient); color: #fff; font-size: 16px; cursor: pointer; }
+.chat-input-row button:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 760px) {
+  .chat-panel { right: 16px; bottom: 84px; }
+  .chat-fab { right: 16px; bottom: 16px; }
+  .top { position: static; }
+  .top-inner { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px 0; }
+  .login-card { width: 100%; }
+  #loginForm { grid-template-columns: 1fr; }
+  .hero { padding: 40px 0 36px; }
+  .hero h1 { font-size: 38px; }
+  .grid { grid-template-columns: 1fr; }
+  .cta-band { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">Toko<span>Pintar</span></div>
+    <div class="login-card" id="masuk">
+      <h2>Masuk</h2>
+      <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="username">Nama pengguna</label>
+          <input id="username" name="username" type="text" placeholder="contoh: Admin" autocomplete="username" required />
+        </div>
+        <div class="login-field">
+          <label for="password">Kata sandi</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button class="btn login-submit" id="loginButton" type="submit">Masuk</button>
+      </form>
+      <p class="login-help"><a id="backendLoginLink" href="/login" target="_blank" rel="noopener noreferrer">Buat baru</a></p>
+      <p class="login-help"><a class="wa-help" data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar" target="_blank" rel="noopener noreferrer">Butuh bantuan?</a></p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <h1>Kasir Toko Pintar untuk Usaha yang <span>Tumbuh Cepat</span></h1>
+      <p>TokoPintar adalah aplikasi kasir POS modern: kelola produk, transaksi, pelanggan, dan laporan dalam satu dashboard yang cepat dan mudah digunakan.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#masuk">Masuk Sekarang</a>
+        <a class="btn btn-ghost" href="#fitur">Lihat Fitur</a>
+      </div>
+      <ul class="hero-points">
+        <li>✓ Transaksi cepat</li>
+        <li>✓ Stok terpantau</li>
+        <li>✓ Laporan otomatis</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="wrap section" id="produk">
+  <h2>Kelola Produk Lebih Rapi</h2>
+  <p class="sub">Atur katalog, harga, dan kategori dalam satu tempat.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="tag">Produk</div>
+      <h3>Stok Selalu Akurat</h3>
+      <p>Stok berkurang otomatis setiap transaksi, jadi Anda tahu kapan harus restock.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Produk</div>
+      <h3>Kategori &amp; Harga Fleksibel</h3>
+      <p>Kelompokkan produk berdasarkan kategori dan atur harga dengan mudah.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Produk</div>
+      <h3>Produk Terlaris</h3>
+      <p>Lihat produk yang paling laku dan fokuskan promosi pada produk tersebut.</p>
+    </div>
+  </div>
+</section>
+<section class="wrap section" id="kategori">
+  <h2>Kategori Populer</h2>
+  <p class="sub">Produk yang paling sering dicari pelanggan.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Kopi &amp; Minuman</h3>
+      <p>Berbagai pilihan kopi dan minuman segar untuk pelanggan setia Anda.</p>
+    </div>
+    <div class="card">
+      <h3>Roti &amp; Kue</h3>
+      <p>Roti dan kue yang dibuat segar setiap hari dengan bahan berkualitas.</p>
+    </div>
+    <div class="card">
+      <h3>Camilan</h3>
+      <p>Aneka camilan favorit pelanggan untuk menemani waktu santai mereka.</p>
+    </div>
+  </div>
+</section>
+<section class="wrap section" id="fitur">
+  <h2>Fitur untuk Pemilik Toko</h2>
+  <p class="sub">Semua yang dibutuhkan toko Anda, tanpa kerumitan.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="tag">Fitur</div>
+      <h3>Transaksi Kilat</h3>
+      <p>Proses penjualan dalam hitungan detik, tanpa antre dan tanpa ribet.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Fitur</div>
+      <h3>Laporan Harian</h3>
+      <p>Pantau penjualan, keuntungan, dan produk terlaris setiap hari.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Fitur</div>
+      <h3>Pelanggan &amp; Diskon</h3>
+      <p>Simpan data pelanggan dan berikan diskon untuk pelanggan setia.</p>
+    </div>
+  </div>
+</section>
+<section class="wrap section">
+  <div class="cta-band">
+    <div>
+      <h2>Siap Mengelola Toko Lebih Pintar?</h2>
+      <p>Masuk sekarang dan mulai kelola toko Anda hari ini.</p>
+    </div>
+    <a class="btn" href="#masuk">Masuk Sekarang</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>© 2026 TokoPintar · Aplikasi kasir POS modern untuk toko Anda.</div>
+    <nav aria-label="Navigasi Footer">
+      <a href="#produk">Produk</a> <span aria-hidden="true">·</span>
+      <a href="#fitur">Fitur</a> <span aria-hidden="true">·</span>
+      <a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar" target="_blank" rel="noopener noreferrer">Bantuan</a>
+    </nav>
+    <p class="wa-footer"><a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar" target="_blank" rel="noopener noreferrer">Butuh bantuan? Hubungi kami via WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+  const API_BASE = (window.location.hostname.endsWith("github.io") || window.location.hostname === "vikysimbohportofolio.my.id") ? "https://projectportofolio-production.up.railway.app" : "";
+  document.getElementById("backendLoginLink").href = API_BASE + "/login";
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById("loginError");
+    const button = document.getElementById("loginButton");
+    errorEl.style.display = "none";
+    button.disabled = true;
+    button.textContent = "Memproses...";
+    try {
+      const res = await fetch(API_BASE + "/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          username: document.getElementById("username").value.trim(),
+          password: document.getElementById("password").value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Login gagal");
+      window.location.assign("/app.html");
+    } catch (err) {
+      const msg = (err.name === "TypeError")
+        ? "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+        : (err.message || "Login gagal. Silakan coba lagi.");
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+      button.disabled = false;
+      button.textContent = "Masuk";
+    }
+  });
+</script>
+<!-- Widget chat Asisten TokoPintar (melengkapi tombol WhatsApp, bukan menggantinya) -->
+<button class="chat-fab" id="chatFab" type="button" aria-label="Buka chat bantuan" aria-expanded="false" aria-controls="chatPanel">💬</button>
+<section class="chat-panel" id="chatPanel" aria-label="Chat Asisten TokoPintar" hidden>
+  <header class="chat-header">
+    <div><strong>Asisten TokoPintar</strong><span>Online — balas otomatis</span></div>
+    <button class="chat-close" id="chatClose" aria-label="Tutup chat">✕</button>
+  </header>
+  <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+  <div class="chat-chips" id="chatChips">
+    <button type="button" data-msg="Apa produk terlaris?">Produk terlaris</button>
+    <button type="button" data-msg="Cek harga produk">Cek harga produk</button>
+    <button type="button" data-msg="Bagaimana cara pembayaran?">Cara pembayaran</button>
+    <button type="button" data-wa="1">Hubungi WhatsApp</button>
+  </div>
+  <form class="chat-input-row" id="chatForm">
+    <input id="chatInput" type="text" placeholder="Tulis pertanyaan..." aria-label="Tulis pertanyaan untuk asisten" maxlength="500" autocomplete="off" />
+    <button type="submit" id="chatSend" aria-label="Kirim pesan">➤</button>
+  </form>
+</section>
+<script>
+(function () {
+  // Konfigurasi terpusat (ubah WA_NUMBER di satu tempat saja jika perlu)
+  const WA_NUMBER = "6281358785835";
+  const WA_URL = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Halo, saya butuh bantuan dengan TokoPintar");
+
+  // Sinkronisasi seluruh tautan WhatsApp
+  document.querySelectorAll("[data-wa-link]").forEach(function (el) {
+    el.href = WA_URL;
+  });
+
+  var fab = document.getElementById("chatFab");
+  var panel = document.getElementById("chatPanel");
+  var messagesEl = document.getElementById("chatMessages");
+  var form = document.getElementById("chatForm");
+  var input = document.getElementById("chatInput");
+  var sendBtn = document.getElementById("chatSend");
+  var greeted = false;
+
+  function renderText(text) {
+    var escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  }
+  function addMessage(role, text) {
+    var div = document.createElement("div");
+    div.className = "chat-msg " + role;
+    div.innerHTML = renderText(text);
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+  function toggleChat(forceOpen) {
+    const shouldOpen = (typeof forceOpen === "boolean") ? forceOpen : panel.hidden;
+    panel.hidden = !shouldOpen;
+    fab.setAttribute("aria-expanded", String(shouldOpen));
+    if (shouldOpen) {
+      if (!greeted) {
+        greeted = true;
+        addMessage("bot", "Halo! Saya Asisten TokoPintar. Tanyakan soal produk terlaris, harga dan stok, atau cara pembayaran — atau pilih salah satu tombol di bawah.");
+      }
+      input.focus();
+    }
+  }
+
+  fab.addEventListener("click", function () { toggleChat(); });
+  document.getElementById("chatClose").addEventListener("click", function () { toggleChat(false); });
+  document.getElementById("chatChips").addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.getAttribute("data-wa")) { window.open(WA_URL, "_blank", "noopener,noreferrer"); return; }
+    sendMessage(btn.getAttribute("data-msg"));
+  });
+  async function sendMessage(text) {
+    var message = (text || "").trim();
+    if (!message) return;
+    addMessage("user", message);
+    input.value = "";
+    input.disabled = true;
+    sendBtn.disabled = true;
+    var typing = addMessage("bot typing", "Mengetik...");
+    try {
+      var res = await fetch(API_BASE + "/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message }),
+      });
+      var data = await res.json().catch(function () { return {}; });
+      typing.remove();
+      if (!res.ok) throw new Error(data.error || "Server tidak merespons.");
+      addMessage("bot", data.reply || "Maaf, saya tidak bisa menjawab saat ini.");
+    } catch (err) {
+      typing.remove();
+      addMessage("bot", "Maaf, saya tidak bisa terhubung ke server saat ini. Silakan hubungi kami via WhatsApp: https://wa.me/" + WA_NUMBER);
+    }
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    sendMessage(input.value);
+  });
+})();
+</script>
+</body>
+</html>
