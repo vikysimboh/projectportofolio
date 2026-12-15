@@ -27,7 +27,7 @@ const PACKET_BASE_URL = "https://api.packet.ai/v1";
 // ID model di API Packet.ai (dari GET /v1/models) memakai awalan vendor
 // huruf kecil — nama tampil "DeepSeek-V4.1-Flash-NVFP4" di dashboard
 // menghasilkan HTTP 404 bila dipakai di /chat/completions.
-const PACKET_MODEL = "nvidia-deepseek-v4-1-flash-nvfp4";
+const PACKET_MODEL = "deepseek-ai-deepseek-v4-1-flash-1017";
 const CHAT_TIMEOUT_MS = 20000;
 const MAX_MESSAGE_CHARS = 500;
 const MAX_AI_REPLY_CHARS = 1500;
