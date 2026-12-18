@@ -1611,9 +1611,18 @@ figure.pillar-visual {
   const WA_NUMBER = "6281358785835";
   const WA_URL = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Halo, saya butuh bantuan dengan Kasirly");
 
-  // Sinkronisasi seluruh tautan WhatsApp
-  document.querySelectorAll("[data-wa-link]").forEach(function (el) {
-    el.href = WA_URL;
+  // Sinkronisasi seluruh tautan WhatsApp, termasuk demo dan reset sandi.
+  // Nomor diganti dari WA_NUMBER; teks pesan tiap tautan dipertahankan.
+  document.querySelectorAll("[data-wa-link], [data-wa-demo], [data-wa-reset]").forEach(function (el) {
+    try {
+      const url = new URL(el.href);
+      url.protocol = "https:";
+      url.hostname = "wa.me";
+      url.pathname = "/" + WA_NUMBER;
+      el.href = url.toString();
+    } catch (error) {
+      el.href = WA_URL;
+    }
   });
 
   var fab = document.getElementById("chatFab");

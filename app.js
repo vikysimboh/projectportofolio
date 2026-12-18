@@ -1,7 +1,10 @@
 let state = { products: [], transactions: [], stats: null, user: null };
 let users = [];
 let reportData = null;
-let activePage = "dashboard";
+const LOW_STOCK_MAX = 5;
+const isLowStock = (stock) => Number(stock) > 0 && Number(stock) <= LOW_STOCK_MAX;
+const PAGE_NAMES = ["dashboard", "kasir", "transaksi", "produk", "laporan", "pengguna"];
+let activePage = PAGE_NAMES.includes(window.location.hash.slice(1)) ? window.location.hash.slice(1) : "dashboard";
 let cart = [];
 let cartCustomer = "";
 let cartPayment = "Tunai";
@@ -163,12 +166,50 @@ async function loadPosProducts() {
 }
 
 async function loadDashboardLists() {
+  const token = ++listToken;
   const [lowStockData, recentData] = await Promise.all([
-    apiRequest("/api/products?maxStock=5&limit=200"),
+    apiRequest(`/api/products?minStock=1&maxStock=${LOW_STOCK_MAX}&limit=200`),
     apiRequest("/api/transactions?limit=8&offset=0")
   ]);
-  dashboardLowStock = lowStockData.products;
-  dashboardRecent = recentData.transactions;
+  if (token !== listToken) return null;
+  dashboardLowStock = Array.isArray(lowStockData.products) ? lowStockData.products.filter((item) => isLowStock(item.stock)) : [];
+  dashboardRecent = Array.isArray(recentData.transactions) ? recentData.transactions : [];
+  return { lowStockData, recentData };
+}
+
+const debounceTimers = new Map();
+function debounce(key, fn, wait = 300) {
+  window.clearTimeout(debounceTimers.get(key));
+  debounceTimers.set(key, window.setTimeout(() => {
+    debounceTimers.delete(key);
+    Promise.resolve().then(fn).catch((error) => showToast(error.message || "Permintaan gagal.", true));
+  }, wait));
+}
+function restoreSearchFocus(id, selectionStart, selectionEnd) {
+  const input = document.querySelector(id);
+  if (!input) return;
+  input.focus();
+  const start = Math.min(selectionStart ?? input.value.length, input.value.length);
+  const end = Math.min(selectionEnd ?? start, input.value.length);
+  try { input.setSelectionRange(start, end); } catch (error) {}
+}
+function compactRupiah(value) {
+  const amount = Number(value) || 0;
+  const trim = (number) => number.toFixed(1).replace(/\.0$/, "").replace(".", ",");
+  if (Math.abs(amount) >= 1000000000) return "Rp" + trim(amount / 1000000000) + " M";
+  if (Math.abs(amount) >= 1000000) return "Rp" + trim(amount / 1000000) + " jt";
+  if (Math.abs(amount) >= 1000) return "Rp" + trim(amount / 1000) + " rb";
+  return "Rp" + Math.round(amount);
+}
+function chartThemeColors() {
+  const theme = document.documentElement.getAttribute("data-theme");
+  return theme === "dark" || theme === "oled"
+    ? { grid: "rgba(148, 163, 184, 0.22)", tick: "#c3c9d8", point: theme === "oled" ? "#000000" : "#1d202c" }
+    : { grid: "rgba(100, 116, 139, 0.16)", tick: "#5f6678", point: "#ffffff" };
+}
+function destroyAnalyticsCharts() {
+  analyticsCharts.forEach((chart) => { try { chart.destroy(); } catch (error) {} });
+  analyticsCharts = [];
 }
 
 function showToast(message, isError = false) {
@@ -210,7 +251,7 @@ function renderDashboard() {
     const todayTransactions = transactionsForDays(1);
     const todayItems = typeof stats.itemsToday === "number" ? stats.itemsToday : todayTransactions.reduce((sum, item) => sum + item.items.reduce((qty, line) => qty + line.qty, 0), 0);
     const inventoryValue = typeof stats.inventoryValue === "number" ? stats.inventoryValue : state.products.reduce((sum, product) => sum + product.price * product.stock, 0);
-    const lowStock = dashboardLowStock !== null ? dashboardLowStock : state.products.filter((product) => product.stock <= 5);
+    const lowStock = dashboardLowStock !== null ? dashboardLowStock : state.products.filter((product) => isLowStock(product.stock));
     const recent = (dashboardRecent !== null ? dashboardRecent : [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date))).slice(0, 5);
   const options = `<select class="select-control" id="dashboardPeriod" aria-label="Periode dashboard"><option value="7" ${selectedPeriod === "7" ? "selected" : ""}>7 hari terakhir</option><option value="30" ${selectedPeriod === "30" ? "selected" : ""}>30 hari terakhir</option></select><button class="button primary" data-action="go-pos"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Transaksi baru</button>`;
   content.innerHTML = `${heading("Dashboard", "Pantau performa tokomu hari ini.", options)}
@@ -233,7 +274,7 @@ function renderDashboard() {
         <div class="panel-heading"><div><h2>Ringkasan hari ini</h2><p>${dateFormat(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div><span class="stat-icon purple"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg></span></div>
         <p class="summary-caption">Total penjualan</p><p class="summary-total">${money(todayRevenue)}</p>
         <div class="summary-list"><div class="summary-row"><span>Transaksi selesai</span><strong>${todayCount} transaksi</strong></div><div class="summary-row"><span>Stok menipis</span><strong class="${lowStock.length ? "" : "good"}">${lowStock.length} produk</strong></div><div class="summary-row"><span>Produk terjual</span><strong>${todayItems} item</strong></div></div>
-        <div class="progress-track" aria-label="Persediaan sehat"><span style="width:${state.products.length ? Math.max(4, Math.round((state.products.filter((item) => item.stock >= 5).length / state.products.length) * 100)) : 0}%"></span></div>
+        <div class="progress-track" aria-label="Persediaan sehat"><span style="width:${state.products.length ? Math.max(4, Math.round((state.products.filter((item) => item.stock > LOW_STOCK_MAX).length / state.products.length) * 100)) : 0}%"></span></div>
       </div>
     </section>
     <section class="panel table-panel">
@@ -323,7 +364,7 @@ function renderAnalytics(section, data) {
   const avgItems30 = d30.avgItems ? Number(d30.avgItems).toFixed(2).replace(".", ",") : "0,00";
   const kpi = '<div class="stats-grid">' +
     statCard("Pertumbuhan penjualan 30 hari", analyticsPct(g.revenue30), analyticsArrow(g.revenue30), "vs 30 hari sebelumnya", "purple", "") +
-    statCard("Rata-rata belanja / transaksi", money(t.avgBasketDone || 0), analyticsArrow(g.revenue7), "30 hari terakhir: " + money(d30.avgBasket || 0), "blue", "") +
+    statCard("Rata-rata belanja / transaksi", money(t.avgBasketDone || 0), "—", "30 hari terakhir: " + money(d30.avgBasket || 0), "blue", "") +
     statCard("Rata-rata item / transaksi", avgItems + " item", "—", "30 hari terakhir: " + avgItems30 + " item", "green", "") +
     statCard("Produk stok menipis", analyticsNum(stock.low5) + " produk", "—", analyticsNum(stock.outOfStock) + " produk stok habis", "orange", "") +
     '</div>';
@@ -336,7 +377,7 @@ function renderAnalytics(section, data) {
   const slowRows = analyticsSlowRows(slowest30);
   const tables = '<div class="analytics-tables">' +
     '<section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>10 produk terlaris</h2><span class="count-pill">berdasarkan jumlah terjual</span></div></div><div class="table-wrap"><table class="analytics-table"><thead><tr><th>Produk</th><th>SKU</th><th>Kategori</th><th>Terjual</th><th>Pendapatan</th></tr></thead><tbody>' + topRows + '</tbody></table></div></section>' +
-    '<section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk paling lambat terjual (30 hari)</h2><span class="count-pill">' + analyticsNum(unsold.d30) + ' produk tidak terjual</span></div></div><p class="analytics-note">Semua produk masih terjual dalam 30 hari terakhir; di bawah ini 10 produk dengan penjualan 30 hari paling sedikit.</p><div class="table-wrap"><table class="analytics-table"><thead><tr><th>Produk</th><th>SKU</th><th>Stok</th><th>Terjual 30 hari</th><th>Terakhir terjual</th></tr></thead><tbody>' + slowRows + '</tbody></table></div></section>' +
+    '<section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk paling lambat terjual (30 hari)</h2><span class="count-pill">' + analyticsNum(unsold.d30) + ' produk tidak terjual</span></div></div><p class="analytics-note">' + (Number(unsold.d30) > 0 ? analyticsNum(unsold.d30) + ' produk belum terjual dalam 30 hari terakhir; di bawah ini 10 produk dengan penjualan 30 hari paling sedikit.' : 'Semua produk masih terjual dalam 30 hari terakhir; di bawah ini 10 produk dengan penjualan 30 hari paling sedikit.') + '</p><div class="table-wrap"><table class="analytics-table"><thead><tr><th>Produk</th><th>SKU</th><th>Stok</th><th>Terjual 30 hari</th><th>Terakhir terjual</th></tr></thead><tbody>' + slowRows + '</tbody></table></div></section>' +
     '</div>';
   const insights = analyticsInsights(data);
   const insightHtml = '<section class="panel analytics-insight"><div class="panel-heading"><div><h2>Insight Bisnis</h2><p>Temuan otomatis dari angka-angka di atas</p></div></div><ul class="analytics-insight-list">' + insights + '</ul><p class="analytics-foot">Periode data: ' + escapeHTML(firstTx) + ' s.d. ' + escapeHTML(lastTx) + ' (data contoh / seed 12 bulan, bukan penjualan toko sungguhan). Pendapatan hanya menghitung transaksi berstatus Selesai.</p></section>';
@@ -377,7 +418,7 @@ function analyticsInsights(data) {
   const weekday = data.weekday || [];
   if (g.revenue30 !== null && g.revenue30 !== undefined) {
     if (g.revenue30 < 0) {
-      items.push("Penjualan 30 hari terakhir turun " + analyticsPct(g.revenue30) + " dibanding 30 hari sebelumnya. Periksa stok produk terlaris dan pertimbangkan promosi untuk mengembalikan penjualan.");
+      items.push("Penjualan 30 hari terakhir turun " + analyticsPct(Math.abs(g.revenue30)) + " dibanding 30 hari sebelumnya. Periksa stok produk terlaris dan pertimbangkan promosi untuk mengembalikan penjualan.");
     } else {
       items.push("Penjualan 30 hari terakhir naik " + analyticsPct(g.revenue30) + " dibanding 30 hari sebelumnya.");
     }
@@ -405,7 +446,7 @@ function analyticsInsights(data) {
   }
   items.push("Ada " + analyticsNum(stock.low5) + " produk dengan stok menipis (1–5 unit) dan " + analyticsNum(stock.outOfStock) + " produk stok habis. Segera restock produk stok menipis agar tidak kehilangan penjualan.");
   if (unsold.d30 === 0) {
-    items.push("Tidak ada produk yang tidak terjual dalam 30 hari terakhir — semua 1.000 produk masih laku. Fokuskan promosi pada 10 produk paling lambat terjual di atas.");
+    items.push("Tidak ada produk yang tidak terjual dalam 30 hari terakhir — semua " + analyticsNum(stock.products) + " produk masih laku. Fokuskan promosi pada 10 produk paling lambat terjual di atas.");
   }
   if (monthly.length > 2) {
     const full = monthly.slice(1, -1);
@@ -430,7 +471,9 @@ function drawAnalyticsCharts(data) {
   const monthly = data.monthly || [];
   const categories = data.categories || [];
   const hourly = data.hourly || [];
+  const token = navToken;
   ensureChartJs().then(function (ok) {
+    if (token !== navToken || activePage !== "dashboard") return;
     if (!ok || !window.Chart) {
       const wraps = document.querySelectorAll(".analytics-chart-wrap");
       for (let i = 0; i < wraps.length; i++) {
@@ -438,12 +481,10 @@ function drawAnalyticsCharts(data) {
       }
       return;
     }
-    for (let i = 0; i < analyticsCharts.length; i++) {
-      try { analyticsCharts[i].destroy(); } catch (e) {}
-    }
-    analyticsCharts = [];
-    const gridColor = "rgba(148, 163, 184, 0.18)";
-    const tickColor = "#9aa0b0";
+    destroyAnalyticsCharts();
+    const themeColors = chartThemeColors();
+    const gridColor = themeColors.grid;
+    const tickColor = themeColors.tick;
     const monthlyEl = document.getElementById("analyticsMonthlyChart");
     if (monthlyEl) {
       analyticsCharts.push(new Chart(monthlyEl, {
@@ -461,7 +502,7 @@ function drawAnalyticsCharts(data) {
           },
           scales: {
             x: { ticks: { color: tickColor }, grid: { color: gridColor } },
-            y: { ticks: { color: tickColor, callback: function (v) { return "Rp" + (v / 1000000000).toFixed(1).replace(".", ",") + " M"; } }, grid: { color: gridColor } }
+            y: { ticks: { color: tickColor, callback: function (v) { return compactRupiah(v); } }, grid: { color: gridColor } }
           }
         }
       }));
@@ -472,7 +513,7 @@ function drawAnalyticsCharts(data) {
         type: "doughnut",
         data: {
           labels: categories.map(function (row) { return row.category; }),
-          datasets: [{ data: categories.map(function (row) { return row.revenue; }), backgroundColor: ["#a89df7", "#7dd3fc", "#fbbf24"], borderWidth: 0 }]
+          datasets: [{ data: categories.map(function (row) { return row.revenue; }), backgroundColor: categories.map(function (_, index) { return ["#a89df7", "#7dd3fc", "#fbbf24", "#34d399", "#fb7185", "#f97316", "#22d3ee", "#a3e635", "#e879f9", "#facc15", "#60a5fa", "#f472b6"][index % 12]; }), borderWidth: 0 }]
         },
         options: {
           responsive: true,
@@ -546,7 +587,7 @@ function drawSalesChart(transactions, days) {
   context.scale(ratio, ratio);
   const width = rect.width;
   const height = rect.height;
-  const padding = { top: 12, right: 8, bottom: 27, left: 43 };
+  const padding = { top: 12, right: 8, bottom: 27, left: 58 };
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
   // Plot one point per calendar day, not a multi-day bucket.
@@ -569,15 +610,16 @@ function drawSalesChart(transactions, days) {
   context.textBaseline = "middle";
   for (let index = 0; index <= 4; index += 1) {
     const y = padding.top + plotHeight * index / 4;
-    context.strokeStyle = "#f0f1f5";
+    const themeColors = chartThemeColors();
+    context.strokeStyle = themeColors.grid;
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(padding.left, y);
     context.lineTo(width - padding.right, y);
     context.stroke();
-    context.fillStyle = "#a3a6b3";
-    context.textAlign = "left";
-    context.fillText(index === 0 ? "Rp" + Math.round(max / 1000) + "k" : index === 4 ? "Rp0" : "Rp" + Math.round(max * (4 - index) / 4 / 1000) + "k", 0, y);
+    context.fillStyle = themeColors.tick;
+    context.textAlign = "right";
+    context.fillText(compactRupiah(max * (4 - index) / 4), padding.left - 6, y);
   }
   const coords = points.map((point, index) => ({ x: padding.left + plotWidth * (points.length === 1 ? .5 : index / (points.length - 1)), y: padding.top + plotHeight * (1 - point.total / max) }));
   context.beginPath();
@@ -602,12 +644,12 @@ function drawSalesChart(transactions, days) {
   coords.forEach((point, index) => {
     context.beginPath();
     context.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
-    context.fillStyle = "#fff";
+    context.fillStyle = chartThemeColors().point;
     context.fill();
     context.strokeStyle = "#7164e8";
     context.lineWidth = 2;
     context.stroke();
-    context.fillStyle = "#a3a6b3";
+    context.fillStyle = chartThemeColors().tick;
     context.textAlign = "center";
     if (days <= 7 || index % 5 === 0 || index === points.length - 1) context.fillText(shortDate(points[index].date), point.x, height - 11);
   });
@@ -623,7 +665,7 @@ function renderProducts() {
   content.innerHTML = `${heading("Produk", "Atur katalog, harga, dan stok tokomu.", actions)}
     <div class="toolbar"><label class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="productSearch" value="${escapeHTML(productFilter)}" placeholder="Cari nama atau SKU produk..." /></label><div class="toolbar-spacer"></div><select class="select-control" id="productCategoryFilter">${categories.map((category) => `<option ${category === productCategoryFilter ? "selected" : ""}>${escapeHTML(category)}</option>`).join("")}</select></div>
     <section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Daftar produk</h2><span class="count-pill">${productsPage.total} produk</span></div><button class="button" data-action="export-products">Ekspor CSV</button></div>
-    ${filtered.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>SKU</th><th>KATEGORI</th><th>HARGA</th><th>STOK</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>${filtered.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar" style="font-size:15px">${escapeHTML(item.emoji)}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.id)}</td><td>${escapeHTML(item.category)}</td><td><strong>${money(item.price)}</strong></td><td>${item.stock} unit</td><td><span class="status ${item.stock === 0 ? "danger" : item.stock < 5 ? "pending" : ""}">${item.stock === 0 ? "Habis" : item.stock < 5 ? "Stok menipis" : "Tersedia"}</span></td><td><button class="text-link" data-action="edit-product" data-id="${escapeHTML(item.id)}">Edit</button><button class="text-link" style="margin-left:9px;color:#dc6969" data-action="delete-product" data-id="${escapeHTML(item.id)}">Hapus</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Produk tidak ditemukan</strong>Coba kata kunci atau kategori yang berbeda.</div>`}
+    ${filtered.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>SKU</th><th>KATEGORI</th><th>HARGA</th><th>STOK</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>${filtered.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar" style="font-size:15px">${escapeHTML(item.emoji)}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.id)}</td><td>${escapeHTML(item.category)}</td><td><strong>${money(item.price)}</strong></td><td>${item.stock} unit</td><td><span class="status ${item.stock === 0 ? "danger" : isLowStock(item.stock) ? "pending" : ""}">${item.stock === 0 ? "Habis" : isLowStock(item.stock) ? "Stok menipis" : "Tersedia"}</span></td><td><button class="text-link" data-action="edit-product" data-id="${escapeHTML(item.id)}">Edit</button><button class="text-link" style="margin-left:9px;color:#dc6969" data-action="delete-product" data-id="${escapeHTML(item.id)}">Hapus</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Produk tidak ditemukan</strong>Coba kata kunci atau kategori yang berbeda.</div>`}
     <div class="table-footer"><span>Menampilkan ${state.products.length} dari ${productsPage.total} produk</span><div class="pagination"><button class="button small" data-action="products-prev" ${productsPage.page <= 1 ? "disabled" : ""}>Sebelumnya</button><button class="page-number active">${productsPage.page}</button><span>Halaman ${productsPage.page} dari ${productsPage.totalPages}</span><button class="button small" data-action="products-next" ${productsPage.page >= productsPage.totalPages ? "disabled" : ""}>Berikutnya</button></div></div></section>`;
 }
 
@@ -759,12 +801,12 @@ async function renderReports() {
   const revenue = Number(report.revenue || 0);
   const transactionCount = Number(report.transactionCount || 0);
   const bestProducts = (report.bestProducts || []).slice(0, 5);
-  const itemsSold = bestProducts.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+  const itemsSold = Number.isFinite(Number(report.itemsSold)) && report.itemsSold !== undefined ? Number(report.itemsSold) : bestProducts.reduce((sum, item) => sum + Number(item.qty || 0), 0);
   const paymentSummary = (report.paymentSummary || []).map((item) => ({ method: item.method, total: Number(item.total || 0), share: revenue ? Math.round(Number(item.total || 0) / revenue * 100) : 0 })).sort((a, b) => b.total - a.total);
   const period = Number(report.period || reportPeriod);
   const actions = `<div class="report-filter"><select class="select-control" id="reportPeriod"><option value="7" ${reportPeriod === "7" ? "selected" : ""}>7 hari terakhir</option><option value="30" ${reportPeriod === "30" ? "selected" : ""}>30 hari terakhir</option><option value="90" ${reportPeriod === "90" ? "selected" : ""}>90 hari terakhir</option></select><button class="button" data-action="export-report">Ekspor laporan</button></div>`;
   content.innerHTML = `${heading("Laporan", "Analisis penjualan dan metode pembayaran.", actions)}
-    <section class="stats-grid">${statCard("Total pendapatan", money(revenue), "Pendapatan bersih", "dari transaksi selesai", "purple", chartLine([4, 8, 6, 12, 9, 17, 15]))}${statCard("Transaksi", transactionCount, "Selesai", "dalam periode laporan", "blue", chartLine([5, 6, 4, 9, 8, 13, 16]))}${statCard("Produk terjual", itemsSold, "Total item", "5 produk terlaris", "orange", chartLine([7, 5, 11, 8, 12, 10, 16]))}${statCard("Rata-rata transaksi", money(transactionCount ? revenue / transactionCount : 0), "Nilai rata-rata", "per transaksi selesai", "green", chartLine([5, 11, 8, 13, 10, 15, 17]))}</section>
+    <section class="stats-grid">${statCard("Total pendapatan", money(revenue), "Pendapatan bersih", "dari transaksi selesai", "purple", chartLine([4, 8, 6, 12, 9, 17, 15]))}${statCard("Transaksi", transactionCount, "Selesai", "dalam periode laporan", "blue", chartLine([5, 6, 4, 9, 8, 13, 16]))}${statCard("Produk terjual", itemsSold, "Total item", "dalam periode laporan", "orange", chartLine([7, 5, 11, 8, 12, 10, 16]))}${statCard("Rata-rata transaksi", money(transactionCount ? revenue / transactionCount : 0), "Nilai rata-rata", "per transaksi selesai", "green", chartLine([5, 11, 8, 13, 10, 15, 17]))}</section>
     <section class="report-grid"><div class="panel"><div class="panel-heading"><div><h2>Penjualan harian</h2><p>Ringkasan dalam periode laporan</p></div><span class="chart-legend"><span class="legend-dot"></span>Pendapatan</span></div><div class="chart-wrap"><canvas id="salesChart" role="img" aria-label="Grafik penjualan laporan"></canvas></div></div>
     <div class="panel"><div class="panel-heading"><div><h2>Metode pembayaran</h2><p>Komposisi transaksi selesai</p></div></div>${paymentSummary.length ? `<div class="report-breakdown">${paymentSummary.map((item) => `<div><div class="breakdown-row"><span>${escapeHTML(item.method)}</span><span class="breakdown-bar"><span style="width:${item.share}%"></span></span><strong>${item.share}%</strong></div><div style="margin:5px 0 0 99px;color:#a1a4b1;font-size:9px">${money(item.total)}</div></div>`).join("")}</div>` : `<div class="empty-state">Belum ada data pembayaran.</div>`}<p class="report-note">Data laporan diambil dari server dan diperbarui otomatis setiap transaksi selesai.</p></div></section>
     <section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk terlaris</h2><span class="count-pill">${bestProducts.length} produk</span></div></div>${bestProducts.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>KATEGORI</th><th>UNIT TERJUAL</th><th>TOTAL PENDAPATAN</th></tr></thead><tbody>${bestProducts.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar" style="font-size:15px">${escapeHTML(item.emoji)}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.category)}</td><td>${item.qty} unit</td><td><strong>${money(Number(item.revenue || 0))}</strong></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Belum ada produk terjual</strong>Data produk terlaris akan muncul setelah transaksi.</div>`}</section>`;
@@ -820,6 +862,7 @@ async function renderUsers() {
 }
 
 function render() {
+  if (activePage !== "dashboard") destroyAnalyticsCharts();
   document.querySelectorAll(".nav-link").forEach((link) => {
     const isActive = link.dataset.page === activePage;
     link.classList.toggle("active", isActive);
@@ -842,6 +885,7 @@ async function initializeApp() {
     await refreshState();
     if (token !== navToken) return;
     if (!isAdmin() && !["kasir", "transaksi"].includes(activePage)) activePage = "kasir";
+    if (window.location.hash !== "#" + activePage) window.history.replaceState(null, "", "#" + activePage);
     applyRoleVisibility();
     if (activePage === "produk") await loadProductsPage(productsPage.page);
     else if (activePage === "transaksi") await loadTransactionsPage(transactionsPage.page);
@@ -856,11 +900,14 @@ async function initializeApp() {
   }
 }
 
-function navigate(page) {
-  const allowedPages = ["dashboard", "kasir", "transaksi", "produk", "laporan", "pengguna"];
-  if (!allowedPages.includes(page)) return;
+function navigate(page, options = {}) {
+  if (!PAGE_NAMES.includes(page)) return;
   if (!isAdmin() && !["kasir", "transaksi"].includes(page)) page = "kasir";
-  if (page === activePage) return;
+  if (options.updateHash !== false && window.location.hash !== "#" + page) {
+    window.history.pushState(null, "", "#" + page);
+  }
+  if (page === activePage && !options.force) return;
+  destroyAnalyticsCharts();
   activePage = page;
   document.querySelector("#sidebar").classList.remove("open");
   const mobileMenuButton = document.querySelector("#mobileMenu");
@@ -1034,7 +1081,7 @@ function exportCSV(filename, rows) {
   showToast("File CSV berhasil diunduh.");
 }
 
-document.addEventListener("click", async (event) => {
+async function handleDocumentClick(event) {
   const actionElement = event.target.closest("[data-action]");
   if (!actionElement) {
     const nav = event.target.closest("[data-page]");
@@ -1045,10 +1092,10 @@ document.addEventListener("click", async (event) => {
   if (action === "retry-backend") initializeApp();
   if (action === "navigate") navigate(actionElement.dataset.page);
   if (action === "go-pos") { productFilter = ""; navigate("kasir"); }
-  if (action === "products-prev" && productsPage.page > 1) { await loadProductsPage(productsPage.page - 1); renderProducts(); }
-  if (action === "products-next" && productsPage.page < productsPage.totalPages) { await loadProductsPage(productsPage.page + 1); renderProducts(); }
-  if (action === "transactions-prev" && transactionsPage.page > 1) { await loadTransactionsPage(transactionsPage.page - 1); renderTransactions(); }
-  if (action === "transactions-next" && transactionsPage.page < transactionsPage.totalPages) { await loadTransactionsPage(transactionsPage.page + 1); renderTransactions(); }
+  if (action === "products-prev" && productsPage.page > 1) { if (await loadProductsPage(productsPage.page - 1)) renderProducts(); }
+  if (action === "products-next" && productsPage.page < productsPage.totalPages) { if (await loadProductsPage(productsPage.page + 1)) renderProducts(); }
+  if (action === "transactions-prev" && transactionsPage.page > 1) { if (await loadTransactionsPage(transactionsPage.page - 1)) renderTransactions(); }
+  if (action === "transactions-next" && transactionsPage.page < transactionsPage.totalPages) { if (await loadTransactionsPage(transactionsPage.page + 1)) renderTransactions(); }
   if (action === "add-product") productForm();
   if (action === "edit-product") {
     const product = state.products.find((item) => item.id === id);
@@ -1086,15 +1133,13 @@ document.addEventListener("click", async (event) => {
     if (customerInput) customerInput.value = "";
     const paymentSelect = document.querySelector("#paymentMethod");
     if (paymentSelect) paymentSelect.value = "Tunai";
-    await loadPosProducts();
-    renderPos();
+    if (await loadPosProducts()) renderPos();
     showToast("Keranjang dikosongkan.");
   }
   if (action === "checkout") await checkout();
   if (action === "pos-category") {
     posCategory = actionElement.dataset.category;
-    await loadPosProducts();
-    renderPos();
+    if (await loadPosProducts()) renderPos();
   }
   if (action === "transaction-detail") transactionDetail(id);
   if (action === "cancel-transaction") {
@@ -1115,16 +1160,19 @@ document.addEventListener("click", async (event) => {
   if (action === "close-modal") closeModal();
   if (action === "export-transactions") {
     const all = await apiRequest("/api/transactions?limit=500&offset=0");
-    exportCSV("transaksi-grace-shop.csv", [["ID Transaksi", "Pelanggan", "Tanggal", "Pembayaran", "Total", "Status"], ...all.transactions.map((item) => [item.id, item.customer, dateFormat(item.date), item.payment, item.total, item.status])]);
+    exportCSV("transaksi-kasirly.csv", [["ID Transaksi", "Pelanggan", "Tanggal", "Pembayaran", "Total", "Status"], ...all.transactions.map((item) => [item.id, item.customer, dateFormat(item.date), item.payment, item.total, item.status])]);
   }
   if (action === "export-products") {
     const all = await apiRequest("/api/products?limit=1000&page=1");
-    exportCSV("produk-grace-shop.csv", [["SKU", "Nama Produk", "Kategori", "Harga", "Stok"], ...all.products.map((item) => [item.id, item.name, item.category, item.price, item.stock])]);
+    exportCSV("produk-kasirly.csv", [["SKU", "Nama Produk", "Kategori", "Harga", "Stok"], ...all.products.map((item) => [item.id, item.name, item.category, item.price, item.stock])]);
   }
   if (action === "export-report") {
     const daily = (reportData && reportData.dailySales) || [];
-    exportCSV("laporan-grace-shop.csv", [["Tanggal", "Transaksi", "Total"], ...daily.map((item) => [item.date, item.count, item.total])]);
+    exportCSV("laporan-kasirly.csv", [["Tanggal", "Transaksi", "Total"], ...daily.map((item) => [item.date, item.count, item.total])]);
   }
+}
+document.addEventListener("click", (event) => {
+  handleDocumentClick(event).catch((error) => showToast(error.message || "Aksi gagal dijalankan.", true));
 });
 
 document.addEventListener("change", (event) => {
@@ -1134,7 +1182,7 @@ document.addEventListener("change", (event) => {
   }
   if (event.target.id === "productCategoryFilter") {
     productCategoryFilter = event.target.value;
-    loadProductsPage(1).then(renderProducts);
+    loadProductsPage(1).then((data) => { if (data) renderProducts(); }).catch((error) => showToast(error.message || "Produk gagal dimuat.", true));
   }
   if (event.target.id === "reportPeriod") {
     reportPeriod = event.target.value;
@@ -1144,33 +1192,37 @@ document.addEventListener("change", (event) => {
   }
   if (event.target.id === "transactionStatus") {
     transactionStatusFilter = event.target.value;
-    loadTransactionsPage(1).then(renderTransactions);
+    loadTransactionsPage(1).then((data) => { if (data) renderTransactions(); }).catch((error) => showToast(error.message || "Transaksi gagal dimuat.", true));
   }
 });
 
 document.addEventListener("input", (event) => {
-  if (event.target.id === "productSearch") {
-    productFilter = event.target.value;
-    loadProductsPage(1).then(() => {
-      renderProducts();
-      const input = document.querySelector("#productSearch");
-      if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  const { id, value, selectionStart, selectionEnd } = event.target;
+  if (id === "productSearch") {
+    productFilter = value;
+    debounce("productSearch", async () => {
+      if (await loadProductsPage(1)) {
+        renderProducts();
+        restoreSearchFocus("#productSearch", selectionStart, selectionEnd);
+      }
     });
   }
-  if (event.target.id === "transactionSearch") {
-    transactionFilter = event.target.value;
-    loadTransactionsPage(1).then(() => {
-      renderTransactions();
-      const input = document.querySelector("#transactionSearch");
-      if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  if (id === "transactionSearch") {
+    transactionFilter = value;
+    debounce("transactionSearch", async () => {
+      if (await loadTransactionsPage(1)) {
+        renderTransactions();
+        restoreSearchFocus("#transactionSearch", selectionStart, selectionEnd);
+      }
     });
   }
-  if (event.target.id === "posSearch") {
-    productFilter = event.target.value;
-    loadPosProducts().then(() => {
-      renderPos();
-      const input = document.querySelector("#posSearch");
-      if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  if (id === "posSearch") {
+    productFilter = value;
+    debounce("posSearch", async () => {
+      if (await loadPosProducts()) {
+        renderPos();
+        restoreSearchFocus("#posSearch", selectionStart, selectionEnd);
+      }
     });
   }
 });
@@ -1182,10 +1234,21 @@ document.querySelector("#mobileMenu").addEventListener("click", (event) => {
 });
 document.querySelector("#globalSearch").addEventListener("input", (event) => {
   const query = event.target.value.trim();
-  if (!query) return;
-  if (activePage === "produk") { productFilter = query; loadProductsPage(1).then(renderProducts); }
-  else if (activePage === "transaksi") { transactionFilter = query; loadTransactionsPage(1).then(renderTransactions); }
-  else { productFilter = query; navigate("kasir"); }
+  debounce("globalSearch", async () => {
+    if (activePage === "produk") {
+      productFilter = query;
+      if (await loadProductsPage(1)) renderProducts();
+    } else if (activePage === "transaksi") {
+      transactionFilter = query;
+      if (await loadTransactionsPage(1)) renderTransactions();
+    } else if (activePage === "kasir") {
+      productFilter = query;
+      if (await loadPosProducts()) renderPos();
+    } else if (query) {
+      productFilter = query;
+      navigate("kasir");
+    }
+  });
 });
 document.querySelector("#globalSearch").addEventListener("keydown", (event) => {
   if (event.key === "Escape") { event.target.value = ""; productFilter = ""; transactionFilter = ""; }
@@ -1209,6 +1272,11 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+window.addEventListener("hashchange", () => {
+  const page = window.location.hash.slice(1);
+  if (PAGE_NAMES.includes(page)) navigate(page, { updateHash: false, force: page !== activePage });
+});
+if (!window.location.hash) window.history.replaceState(null, "", "#" + activePage);
 render();
 initializeApp();
 
@@ -1249,6 +1317,12 @@ initializeApp();
     toggle.addEventListener("click", function () {
       var current = document.documentElement.getAttribute("data-theme");
       applyTheme(current === "light" ? "dark" : current === "dark" ? "oled" : "light");
+      if (activePage === "dashboard") {
+        drawSalesChart(dashboardDailyData(), Number(selectedPeriod));
+        const section = document.getElementById("analyticsSection");
+        if (section && analyticsCache) renderAnalytics(section, analyticsCache);
+      }
+      if (activePage === "laporan") drawSalesChart(reportDailyData(), Number(reportPeriod));
     });
   }
 })();

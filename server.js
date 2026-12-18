@@ -222,8 +222,8 @@ async function computeStats(pool) {
   const totalTransactions = await pool.query("SELECT COUNT(*) AS total FROM transactions");
   const revenue = await pool.query("SELECT COALESCE(SUM(total), 0) AS total FROM transactions WHERE status = ?", ["Selesai"]);
   const today = await pool.query("SELECT COUNT(*) AS count, COALESCE(SUM(total), 0) AS total FROM transactions WHERE status = ? AND date >= CURDATE() AND date < DATE_ADD(CURDATE(), INTERVAL 1 DAY)", ["Selesai"]);
-  const lowStock = await pool.query("SELECT COUNT(*) AS total FROM products WHERE stock <= 5");
-  const healthyStock = await pool.query("SELECT COUNT(*) AS total FROM products WHERE stock >= 5");
+  const lowStock = await pool.query("SELECT COUNT(*) AS total FROM products WHERE stock > 0 AND stock <= 5");
+  const healthyStock = await pool.query("SELECT COUNT(*) AS total FROM products WHERE stock > 5");
   const inventory = await pool.query("SELECT COALESCE(SUM(price * stock), 0) AS total FROM products");
   const todayItems = await pool.query("SELECT COALESCE(SUM(ti.qty), 0) AS total FROM transaction_items ti JOIN transactions t ON t.id = ti.transaction_id WHERE t.status = ? AND t.date >= CURDATE() AND t.date < DATE_ADD(CURDATE(), INTERVAL 1 DAY)", ["Selesai"]);
   const salesByDay = await pool.query("SELECT DATE(date) AS day, COUNT(*) AS count, COALESCE(SUM(total), 0) AS total FROM transactions WHERE status = ? AND date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY DATE(date) ORDER BY day", ["Selesai"]);
@@ -791,6 +791,8 @@ function createAppServer(options = {}) {
           const category = (url.searchParams.get("category") || "").trim();
           const maxStockRaw = url.searchParams.get("maxStock");
           const maxStock = maxStockRaw === null || maxStockRaw === "" ? null : Number(maxStockRaw);
+          const minStockRaw = url.searchParams.get("minStock");
+          const minStock = minStockRaw === null || minStockRaw === "" ? null : Number(minStockRaw);
           const where = [];
           const params = [];
           if (search) {
@@ -804,6 +806,10 @@ function createAppServer(options = {}) {
           if (maxStock !== null && !Number.isNaN(maxStock)) {
             where.push("stock <= ?");
             params.push(maxStock);
+          }
+          if (minStock !== null && !Number.isNaN(minStock)) {
+            where.push("stock >= ?");
+            params.push(minStock);
           }
           const whereSql = where.length > 0 ? " WHERE " + where.join(" AND ") : "";
           const totalRows = await pool.query("SELECT COUNT(*) AS total FROM products" + whereSql, params);
@@ -923,11 +929,13 @@ function createAppServer(options = {}) {
         const summary = await pool.query("SELECT COUNT(*) AS transactionCount, COALESCE(SUM(total), 0) AS revenue, COALESCE(AVG(total), 0) AS average FROM transactions WHERE status = ? AND date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)", ["Selesai", days]);
         const daily = await pool.query("SELECT DATE(date) AS day, COUNT(*) AS count, COALESCE(SUM(total), 0) AS total FROM transactions WHERE status = ? AND date >= DATE_SUB(CURDATE(), INTERVAL ? DAY) GROUP BY DATE(date) ORDER BY day", ["Selesai", days]);
         const payments = await pool.query("SELECT payment AS method, COUNT(*) AS count, COALESCE(SUM(total), 0) AS total FROM transactions WHERE status = ? AND date >= DATE_SUB(CURDATE(), INTERVAL ? DAY) GROUP BY payment ORDER BY total DESC", ["Selesai", days]);
+        const items = await pool.query("SELECT COALESCE(SUM(ti.qty), 0) AS itemsSold FROM transaction_items ti JOIN transactions t ON t.id = ti.transaction_id WHERE t.status = ? AND t.date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)", ["Selesai", days]);
         const best = await pool.query("SELECT ti.product_id AS productId, ti.name AS name, p.category AS category, p.emoji AS emoji, SUM(ti.qty) AS qty, SUM(ti.price * ti.qty) AS revenue FROM transaction_items ti JOIN transactions t ON t.id = ti.transaction_id JOIN products p ON p.id = ti.product_id WHERE t.status = ? AND t.date >= DATE_SUB(CURDATE(), INTERVAL ? DAY) GROUP BY ti.product_id, ti.name, p.category, p.emoji ORDER BY qty DESC LIMIT 10", ["Selesai", days]);
         return sendJson(response, 200, {
           period: days,
           revenue: summary[0][0].revenue,
           transactionCount: summary[0][0].transactionCount,
+          itemsSold: items[0][0].itemsSold,
           average: summary[0][0].average,
           dailySales: daily[0].map((row) => ({ date: row.day instanceof Date ? row.day.toISOString().slice(0, 10) : String(row.day).slice(0, 10), count: row.count, total: row.total })),
           paymentSummary: payments[0],
