@@ -255,9 +255,15 @@ function ensureChartJs() {
   if (chartJsPromise) return chartJsPromise;
   chartJsPromise = new Promise(function (resolve) {
     const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
-    script.onload = function () { resolve(!!window.Chart); };
-    script.onerror = function () { resolve(false); };
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js";
+    script.integrity = "sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==";
+    script.crossOrigin = "anonymous";
+    script.referrerPolicy = "no-referrer";
+    script.onload = function () {
+      if (!window.Chart) chartJsPromise = null;
+      resolve(!!window.Chart);
+    };
+    script.onerror = function () { chartJsPromise = null; resolve(false); };
     document.head.appendChild(script);
   });
   return chartJsPromise;
@@ -333,7 +339,7 @@ function renderAnalytics(section, data) {
     '<section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk paling lambat terjual (30 hari)</h2><span class="count-pill">' + analyticsNum(unsold.d30) + ' produk tidak terjual</span></div></div><p class="analytics-note">Semua produk masih terjual dalam 30 hari terakhir; di bawah ini 10 produk dengan penjualan 30 hari paling sedikit.</p><div class="table-wrap"><table class="analytics-table"><thead><tr><th>Produk</th><th>SKU</th><th>Stok</th><th>Terjual 30 hari</th><th>Terakhir terjual</th></tr></thead><tbody>' + slowRows + '</tbody></table></div></section>' +
     '</div>';
   const insights = analyticsInsights(data);
-  const insightHtml = '<section class="panel analytics-insight"><div class="panel-heading"><div><h2>Insight Bisnis</h2><p>Temuan otomatis dari angka-angka di atas</p></div></div><ul class="analytics-insight-list">' + insights + '</ul><p class="analytics-foot">Periode data: ' + firstTx + ' s.d. ' + lastTx + ' (data contoh / seed 12 bulan, bukan penjualan toko sungguhan). Pendapatan hanya menghitung transaksi berstatus Selesai.</p></section>';
+  const insightHtml = '<section class="panel analytics-insight"><div class="panel-heading"><div><h2>Insight Bisnis</h2><p>Temuan otomatis dari angka-angka di atas</p></div></div><ul class="analytics-insight-list">' + insights + '</ul><p class="analytics-foot">Periode data: ' + escapeHTML(firstTx) + ' s.d. ' + escapeHTML(lastTx) + ' (data contoh / seed 12 bulan, bukan penjualan toko sungguhan). Pendapatan hanya menghitung transaksi berstatus Selesai.</p></section>';
   section.innerHTML = '<div class="panel-heading"><div><h2>Analisis & Insight</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh (seed), bukan penjualan nyata.</p></div></div>' + kpi + charts + tables + insightHtml;
   drawAnalyticsCharts(data);
 }
@@ -343,7 +349,7 @@ function analyticsTopRows(list) {
   let rows = "";
   for (let i = 0; i < list.length; i++) {
     const item = list[i];
-    rows += '<tr><td>' + item.name + '</td><td>' + item.sku + '</td><td>' + item.category + '</td><td>' + analyticsNum(item.sold) + '</td><td>' + money(item.revenue) + '</td></tr>';
+    rows += '<tr><td>' + escapeHTML(item.name) + '</td><td>' + escapeHTML(item.sku) + '</td><td>' + escapeHTML(item.category) + '</td><td>' + analyticsNum(item.sold) + '</td><td>' + money(item.revenue) + '</td></tr>';
   }
   return rows;
 }
@@ -354,7 +360,7 @@ function analyticsSlowRows(list) {
   for (let i = 0; i < list.length; i++) {
     const item = list[i];
     const last = item.lastSold ? String(item.lastSold).slice(0, 10) : "—";
-    rows += '<tr><td>' + item.name + '</td><td>' + item.sku + '</td><td>' + analyticsNum(item.stock) + '</td><td>' + analyticsNum(item.sold30) + '</td><td>' + last + '</td></tr>';
+    rows += '<tr><td>' + escapeHTML(item.name) + '</td><td>' + escapeHTML(item.sku) + '</td><td>' + analyticsNum(item.stock) + '</td><td>' + analyticsNum(item.sold30) + '</td><td>' + escapeHTML(last) + '</td></tr>';
   }
   return rows;
 }
@@ -381,11 +387,11 @@ function analyticsInsights(data) {
     if (!bestCat || categories[i].revenue > bestCat.revenue) bestCat = categories[i];
   }
   if (bestCat) {
-    items.push("Kategori terkuat adalah " + bestCat.category + " dengan pangsa " + Number(bestCat.share).toFixed(2).replace(".", ",") + "% dari total pendapatan (" + money(bestCat.revenue) + ").");
+    items.push("Kategori terkuat adalah " + escapeHTML(bestCat.category) + " dengan pangsa " + Number(bestCat.share).toFixed(2).replace(".", ",") + "% dari total pendapatan (" + money(bestCat.revenue) + ").");
   }
   if (topByQty.length) {
     const top = topByQty[0];
-    items.push("Produk terlaris adalah " + top.name + " (" + top.sku + "): " + analyticsNum(top.sold) + " unit terjual dengan pendapatan " + money(top.revenue) + ".");
+    items.push("Produk terlaris adalah " + escapeHTML(top.name) + " (" + escapeHTML(top.sku) + "): " + analyticsNum(top.sold) + " unit terjual dengan pendapatan " + money(top.revenue) + ".");
   }
   if (peak.hourByTransactions !== null && peak.hourByTransactions !== undefined) {
     items.push("Jam tersibuk adalah pukul " + String(peak.hourByTransactions).padStart(2, "0") + ".00 berdasarkan jumlah transaksi. Siapkan stok dan kasir lebih banyak di jam tersebut.");
@@ -395,7 +401,7 @@ function analyticsInsights(data) {
     for (let i = 1; i < weekday.length; i++) {
       if (weekday[i].transactions > bestDay.transactions) bestDay = weekday[i];
     }
-    items.push("Hari tersibuk adalah " + bestDay.name + " dengan " + analyticsNum(bestDay.transactions) + " transaksi.");
+    items.push("Hari tersibuk adalah " + escapeHTML(bestDay.name) + " dengan " + analyticsNum(bestDay.transactions) + " transaksi.");
   }
   items.push("Ada " + analyticsNum(stock.low5) + " produk dengan stok menipis (1–5 unit) dan " + analyticsNum(stock.outOfStock) + " produk stok habis. Segera restock produk stok menipis agar tidak kehilangan penjualan.");
   if (unsold.d30 === 0) {
@@ -410,7 +416,7 @@ function analyticsInsights(data) {
         if (full[i].revenue > bestM.revenue) bestM = full[i];
         if (full[i].revenue < worstM.revenue) worstM = full[i];
       }
-      items.push("Bulan penuh terbaik adalah " + bestM.month + " (" + money(bestM.revenue) + "), sedangkan bulan penuh terlemah adalah " + worstM.month + " (" + money(worstM.revenue) + ").");
+      items.push("Bulan penuh terbaik adalah " + escapeHTML(bestM.month) + " (" + money(bestM.revenue) + "), sedangkan bulan penuh terlemah adalah " + escapeHTML(worstM.month) + " (" + money(worstM.revenue) + ").");
     }
   }
   let html = "";
@@ -889,7 +895,7 @@ function productForm(product = null) {
     <div class="form-field full"><label class="field-label" for="productName">Nama produk</label><input class="field-control" id="productName" name="name" required maxlength="60" value="${escapeHTML(product?.name || "")}" placeholder="Contoh: Kopi susu gula aren" /></div>
     <div class="form-field"><label class="field-label" for="productCategory">Kategori</label><select class="field-control" id="productCategory" name="category"><option ${product?.category === "Minuman" ? "selected" : ""}>Minuman</option><option ${product?.category === "Makanan" ? "selected" : ""}>Makanan</option><option ${product?.category === "Snack" ? "selected" : ""}>Snack</option><option ${product?.category && !["Minuman", "Makanan", "Snack"].includes(product.category) ? "selected" : ""}>${product?.category && !["Minuman", "Makanan", "Snack"].includes(product.category) ? escapeHTML(product.category) : "Lainnya"}</option></select></div>
     <div class="form-field"><label class="field-label" for="productEmoji">Ikon produk</label><select class="field-control" id="productEmoji" name="emoji">${["📦", "☕", "🥐", "🍵", "🥖", "🍋", "🍪", "🥪", "💧", "🍩"].map((emoji) => `<option ${product?.emoji === emoji ? "selected" : ""}>${emoji}</option>`).join("")}</select></div>
-    <div class="form-field"><label class="field-label" for="productPrice">Harga (Rp)</label><input class="field-control" id="productPrice" type="number" name="price" required min="1" step="500" value="${product?.price || ""}" placeholder="18000" /></div>
+    <div class="form-field"><label class="field-label" for="productPrice">Harga (Rp)</label><input class="field-control" id="productPrice" type="number" name="price" required min="500" step="500" value="${product?.price || ""}" placeholder="18000" /></div>
     <div class="form-field"><label class="field-label" for="productStock">Stok</label><input class="field-control" id="productStock" type="number" name="stock" required min="0" step="1" value="${product?.stock ?? ""}" placeholder="20" /></div>
   </div><div class="form-actions"><button class="button" type="button" data-action="close-modal">Batal</button><button class="button primary" type="submit">${editing ? "Simpan perubahan" : "Tambah produk"}</button></div></form>`;
   openModal(editing ? "Edit produk" : "Tambah produk baru", editing ? "Perbarui informasi produk dan stok." : "Masukkan informasi produk yang akan dijual.", fields, async (form) => {
@@ -926,9 +932,10 @@ function addToCart(id) {
   if (!product || product.stock <= 0) return showToast("Stok produk habis.", true);
   const existing = cart.find((line) => String(line.productId) === targetId);
   if (existing) {
+    existing.stock = product.stock;
     if (existing.qty >= product.stock) return showToast("Jumlah melebihi stok yang tersedia.", true);
     existing.qty += 1;
-  } else cart.push({ productId: product.id, name: product.name, price: product.price, qty: 1 });
+  } else cart.push({ productId: product.id, name: product.name, price: product.price, qty: 1, stock: product.stock });
   renderPos();
 }
 
@@ -938,7 +945,9 @@ function updateCart(id, change) {
   if (!line) return;
 
   const product = state.products.find((item) => String(item.id) === targetId);
-  if (change > 0 && line.qty >= (product?.stock || 0)) {
+  if (product) line.stock = product.stock;
+  const knownStock = product ? product.stock : line.stock;
+  if (change > 0 && knownStock !== undefined && line.qty >= knownStock) {
     return showToast("Jumlah melebihi stok yang tersedia.", true);
   }
   line.qty += change;
@@ -953,8 +962,12 @@ async function checkout() {
   if (!cart.length) return showToast("Keranjang masih kosong.", true);
 
   for (const line of cart) {
+    // state.products adalah daftar tampilan (terfilter/terpaginasi), bukan
+    // sumber kebenaran stok. Produk yang tidak ada di daftar saat ini tidak
+    // boleh menggagalkan checkout; server memvalidasi stok secara otoritatif.
     const product = state.products.find((item) => String(item.id) === String(line.productId));
-    if (!product || product.stock < line.qty) {
+    const knownStock = product ? product.stock : line.stock;
+    if (knownStock !== undefined && knownStock < line.qty) {
       return showToast(`Stok ${line.name} tidak mencukupi.`, true);
     }
   }
@@ -1001,7 +1014,15 @@ async function checkout() {
 }
 
 function exportCSV(filename, rows) {
-  const csv = rows.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const safeCell = (cell) => {
+    let text = String(cell ?? "");
+    // Netralkan formula injection: sel teks yang diawali = + - @ tab CR
+    // (setelah spasi) diberi prefix apostrof agar Excel/Sheets tidak
+    // mengeksekusinya sebagai rumus. Angka murni tidak diubah.
+    if (/^\s*[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text.trim())) text = "'" + text;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const csv = rows.map((row) => row.map(safeCell).join(",")).join("\r\n");
   const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);

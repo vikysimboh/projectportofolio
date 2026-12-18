@@ -143,6 +143,7 @@ td strong { color: #36394a; font-weight: 700; }
 .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
 .status.pending { color: #d2913b; background: #fff5e7; }
 .status.cancelled { color: #d46565; background: #fff0f0; }
+.status.danger { color: #c0392b; background: #fdecea; }
 .empty-state { padding: 30px 15px; color: #9a9dac; text-align: center; font-size: 11px; }
 .empty-state strong { display: block; margin-bottom: 5px; color: #55596b; font-size: 12px; }
 
@@ -450,6 +451,7 @@ html[data-theme="dark"] .count-pill , html[data-theme="oled"] .count-pill { back
 html[data-theme="dark"] .status , html[data-theme="oled"] .status { color: #4cd3a4; background: #123f31; }
 html[data-theme="dark"] .status.pending , html[data-theme="oled"] .status.pending { color: #f0b35c; background: #41301a; }
 html[data-theme="dark"] .status.cancelled , html[data-theme="oled"] .status.cancelled { color: #ff9090; background: #3a2226; }
+html[data-theme="dark"] .status.danger , html[data-theme="oled"] .status.danger { color: #ff8a80; background: #3d1f1f; }
 html[data-theme="dark"] .empty-state , html[data-theme="oled"] .empty-state { color: #8d92a8; }
 html[data-theme="dark"] .empty-state strong , html[data-theme="oled"] .empty-state strong { color: #d5d8e4; }
 html[data-theme="dark"] .toolbar-search , html[data-theme="oled"] .toolbar-search { background: var(--surface); border-color: var(--border); color: #9aa0b4; }

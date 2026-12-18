@@ -1624,14 +1624,38 @@ figure.pillar-visual {
   var sendBtn = document.getElementById("chatSend");
   var greeted = false;
 
-  function renderText(text) {
-    var escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return escaped.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  function appendTextWithLinks(el, text) {
+    // Bangun DOM aman: teks selalu lewat createTextNode (tanpa innerHTML),
+    // tautan hanya untuk URL http/https yang valid.
+    var urlRe = /https?:\/\/[^\s<>"']+/g;
+    var last = 0;
+    var match;
+    while ((match = urlRe.exec(text)) !== null) {
+      var raw = match[0];
+      var url = raw.replace(/[.,;:!?)]+$/, "");
+      if (match.index > last) el.appendChild(document.createTextNode(text.slice(last, match.index)));
+      var parsed = null;
+      try { parsed = new URL(url); } catch (e) { parsed = null; }
+      if (parsed && (parsed.protocol === "https:" || parsed.protocol === "http:")) {
+        var a = document.createElement("a");
+        a.href = parsed.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = url;
+        el.appendChild(a);
+      } else {
+        el.appendChild(document.createTextNode(url));
+      }
+      var trailing = raw.slice(url.length);
+      if (trailing) el.appendChild(document.createTextNode(trailing));
+      last = match.index + raw.length;
+    }
+    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
   }
   function addMessage(role, text) {
     var div = document.createElement("div");
     div.className = "chat-msg " + role;
-    div.innerHTML = renderText(text);
+    appendTextWithLinks(div, String(text));
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return div;
