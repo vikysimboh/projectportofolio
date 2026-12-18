@@ -1,6 +1,6 @@
 "use strict";
 
-// Tes unit chatbot Asisten TokoPintar (chatbot.js) dengan mock pool.
+// Tes unit chatbot Asisten Kasirly (chatbot.js) dengan mock pool.
 // Tidak butuh database MySQL maupun kunci API Samudra.
 // Jalankan: node --test chatbot.test.js
 
@@ -42,7 +42,7 @@ function makeMockPool() {
 test("sapaan dijawab ramah (source kb)", async () => {
   const result = await answerChat(makeMockPool(), "Halo");
   assert.equal(result.source, "kb");
-  assert.match(result.reply, /Halo! Saya Asisten TokoPintar/);
+  assert.match(result.reply, /Halo! Saya Asisten Kasirly/);
 });
 
 test("harga Kopi Susu Gula Aren memakai data asli (source kb)", async () => {

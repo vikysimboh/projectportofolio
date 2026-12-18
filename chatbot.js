@@ -1,6 +1,6 @@
 "use strict";
 
-// Asisten TokoPintar — chatbot untuk kontak bantuan di landing page.
+// Asisten Kasirly — chatbot untuk kontak bantuan di landing page.
 //
 // Dua mode jawaban:
 //   1. AI  : bila environment variable PACKET_API_KEY tersedia, pertanyaan
@@ -19,7 +19,7 @@
 // di file ini atau di repo.
 
 const WHATSAPP_URL =
-  "https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar";
+  "https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20Kasirly";
 const WHATSAPP_SHORT = "https://wa.me/6281358785835";
 const SAMUDRA_BASE_URL = "https://inference.samudracorp.web.id/v1";
 const SAMUDRA_MODEL = "deepseek-v4.1-flash:free";
@@ -34,7 +34,7 @@ const MAX_AI_REPLY_CHARS = 1500;
 const PAYMENT_METHODS = ["Tunai", "QRIS", "Transfer", "Kartu debit"];
 
 const SYSTEM_PROMPT = [
-  "Kamu adalah Asisten TokoPintar, asisten virtual toko kasir POS TokoPintar.",
+  "Kamu adalah Asisten Kasirly, asisten virtual toko kasir POS Kasirly.",
   "Jawablah dengan ramah, singkat, dan jelas dalam Bahasa Indonesia.",
   "Maksimal sekitar 3 kalimat, kecuali saat menampilkan daftar produk.",
   "Jawab HANYA berdasarkan konteks toko yang diberikan di bawah.",
@@ -45,7 +45,7 @@ const SYSTEM_PROMPT = [
 ].join(" ");
 
 const FALLBACK_REPLY =
-  "Maaf, saya belum bisa menjawab pertanyaan itu. Saya bisa membantu soal produk terlaris, harga dan stok produk, cara pembayaran, atau cara memakai aplikasi TokoPintar. " +
+  "Maaf, saya belum bisa menjawab pertanyaan itu. Saya bisa membantu soal produk terlaris, harga dan stok produk, cara pembayaran, atau cara memakai aplikasi Kasirly. " +
   "Untuk bantuan lebih lanjut, silakan hubungi kami via WhatsApp: " + WHATSAPP_SHORT;
 
 const STOPWORDS = new Set([
@@ -113,7 +113,7 @@ function topProductsText(products) {
     const sold = product.sold != null ? " (terjual " + Number(product.sold).toLocaleString("id-ID") + ")" : "";
     return index + 1 + ". " + product.name + price + sold;
   });
-  return "Produk terlaris di TokoPintar:\n" + lines.join("\n");
+  return "Produk terlaris di Kasirly:\n" + lines.join("\n");
 }
 
 function productDetailText(product) {
@@ -138,7 +138,7 @@ async function answerFromKb(pool, message) {
   if (/^(halo|hai|hei|hi|hello|selamat pagi|selamat siang|selamat sore|selamat malam|assalamualaikum|permisi|pagi|siang|sore|malam)\b/.test(text)) {
     return {
       reply:
-        "Halo! Saya Asisten TokoPintar. Saya bisa membantu cek harga dan stok produk, melihat produk terlaris, atau menjelaskan cara pembayaran dan cara memakai aplikasi. Ada yang bisa saya bantu?",
+        "Halo! Saya Asisten Kasirly. Saya bisa membantu cek harga dan stok produk, melihat produk terlaris, atau menjelaskan cara pembayaran dan cara memakai aplikasi. Ada yang bisa saya bantu?",
       source: "kb",
     };
   }
@@ -161,7 +161,7 @@ async function answerFromKb(pool, message) {
   if (containsAny(text, ["bayar", "pembayaran", "qris", "tunai", "transfer", "kartu debit", "kartu kredit", "dana", "ovo", "gopay", "e wallet"])) {
     return {
       reply:
-        "TokoPintar menerima pembayaran " + PAYMENT_METHODS.join(", ") + ". Pembayaran dipilih saat kasir menyelesaikan transaksi di aplikasi.",
+        "Kasirly menerima pembayaran " + PAYMENT_METHODS.join(", ") + ". Pembayaran dipilih saat kasir menyelesaikan transaksi di aplikasi.",
       source: "kb",
     };
   }
@@ -169,7 +169,7 @@ async function answerFromKb(pool, message) {
   if (containsAny(text, ["cara memesan", "cara order", "cara beli", "cara belanja", "gimana pesan", "bagaimana pesan", "checkout", "memesan", "order"])) {
     return {
       reply:
-        "Untuk memesan, pelanggan bisa datang langsung ke toko dan kasir akan memproses pesanannya di aplikasi kasir TokoPintar. Jika Anda pemilik toko, masuk ke aplikasi, buka menu Kasir, pilih produk, lalu selesaikan transaksi.",
+        "Untuk memesan, pelanggan bisa datang langsung ke toko dan kasir akan memproses pesanannya di aplikasi kasir Kasirly. Jika Anda pemilik toko, masuk ke aplikasi, buka menu Kasir, pilih produk, lalu selesaikan transaksi.",
       source: "kb",
     };
   }
@@ -177,7 +177,7 @@ async function answerFromKb(pool, message) {
   if (containsAny(text, ["login", "masuk aplikasi", "daftar akun", "cara pakai", "cara memakai", "cara menggunakan", "cara menggunakan aplikasi", "gimana cara", "bagaimana cara"])) {
     return {
       reply:
-        "Untuk memakai TokoPintar: buka aplikasi, masuk dengan akun admin atau kasir Anda, lalu gunakan menu Kasir untuk transaksi, Produk untuk mengelola katalog, dan Laporan untuk melihat penjualan. Akun kasir dibuat oleh admin; jika Anda belum punya akun, hubungi admin toko atau WhatsApp kami: " + WHATSAPP_SHORT,
+        "Untuk memakai Kasirly: buka aplikasi, masuk dengan akun admin atau kasir Anda, lalu gunakan menu Kasir untuk transaksi, Produk untuk mengelola katalog, dan Laporan untuk melihat penjualan. Akun kasir dibuat oleh admin; jika Anda belum punya akun, hubungi admin toko atau WhatsApp kami: " + WHATSAPP_SHORT,
       source: "kb",
     };
   }
@@ -190,11 +190,11 @@ async function answerFromKb(pool, message) {
   if (containsAny(text, ["kategori", "daftar kategori"]) || ["minuman", "makanan", "snack", "camilan"].includes(text)) {
     const categories = await getCategories(pool);
     if (categories.length === 0) {
-      return { reply: "Belum ada kategori produk di katalog TokoPintar.", source: "kb" };
+      return { reply: "Belum ada kategori produk di katalog Kasirly.", source: "kb" };
     }
     return {
       reply:
-        "Kategori produk di TokoPintar: " + categories.join(", ") + ". Tulis nama produk untuk cek harga dan stoknya, misalnya \u201CKopi Susu Gula Aren\u201D.",
+        "Kategori produk di Kasirly: " + categories.join(", ") + ". Tulis nama produk untuk cek harga dan stoknya, misalnya \u201CKopi Susu Gula Aren\u201D.",
       source: "kb",
     };
   }
@@ -238,7 +238,7 @@ async function answerFromKb(pool, message) {
     if (asksPriceOrStock) {
       return {
         reply:
-          "Maaf, saya tidak menemukan produk dengan nama itu di katalog TokoPintar. Coba tulis nama produknya dengan lebih lengkap, atau hubungi kami via WhatsApp: " + WHATSAPP_SHORT,
+          "Maaf, saya tidak menemukan produk dengan nama itu di katalog Kasirly. Coba tulis nama produknya dengan lebih lengkap, atau hubungi kami via WhatsApp: " + WHATSAPP_SHORT,
         source: "kb",
       };
     }
@@ -249,7 +249,7 @@ async function answerFromKb(pool, message) {
 
 function buildAiContext(topProducts) {
   const lines = [
-    "Toko: TokoPintar — aplikasi kasir POS. Pembayaran yang diterima: " + PAYMENT_METHODS.join(", ") + ".",
+    "Toko: Kasirly — aplikasi kasir POS. Pembayaran yang diterima: " + PAYMENT_METHODS.join(", ") + ".",
     "Kontak bantuan: WhatsApp " + WHATSAPP_SHORT + ".",
   ];
   if (topProducts && topProducts.length > 0) {
