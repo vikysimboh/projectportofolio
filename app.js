@@ -8,6 +8,7 @@ let activePage = PAGE_NAMES.includes(window.location.hash.slice(1)) ? window.loc
 let cart = [];
 let cartCustomer = "";
 let cartPayment = "Tunai";
+let cartCash = "";
 let isCheckingOut = false;
 let posCategory = "Semua";
 let posCategories = ["Semua", "Makanan", "Minuman", "Snack"];
@@ -60,6 +61,7 @@ const money = (value) => new Intl.NumberFormat("id-ID", { style: "currency", cur
 const dateFormat = (value, options = { day: "2-digit", month: "short", year: "numeric" }) => new Intl.DateTimeFormat("id-ID", options).format(new Date(value));
 const shortDate = (value) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short" }).format(value);
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const productInitials = (name) => String(name || "Produk").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "PR";
 
 const API_BASE = (window.location.hostname.endsWith("github.io") || window.location.hostname === "vikysimbohportofolio.my.id") ? "https://projectportofolio-production.up.railway.app" : "";
 async function apiRequest(path, options = {}) {
@@ -100,6 +102,7 @@ async function refreshState() {
   if (refreshPromise) return refreshPromise;
   refreshPromise = apiRequest("/api/state?summary=1").then((summary) => {
     state = { ...state, stats: summary.stats, user: summary.user || state.user };
+    updateNotificationDot();
     return state;
   }).finally(() => {
     refreshPromise = null;
@@ -204,12 +207,19 @@ function compactRupiah(value) {
 function chartThemeColors() {
   const theme = document.documentElement.getAttribute("data-theme");
   return theme === "dark" || theme === "oled"
-    ? { grid: "rgba(148, 163, 184, 0.22)", tick: "#c3c9d8", point: theme === "oled" ? "#000000" : "#1d202c" }
-    : { grid: "rgba(100, 116, 139, 0.16)", tick: "#5f6678", point: "#ffffff" };
+    ? { grid: "rgba(216, 201, 180, 0.18)", tick: "#d8c9b4", point: theme === "oled" ? "#000000" : "#211a15" }
+    : { grid: "rgba(150, 122, 78, 0.2)", tick: "#665848", point: "#ffffff" };
 }
 function destroyAnalyticsCharts() {
   analyticsCharts.forEach((chart) => { try { chart.destroy(); } catch (error) {} });
   analyticsCharts = [];
+}
+
+function updateNotificationDot() {
+  const dot = document.querySelector("#notificationButton i");
+  if (!dot) return;
+  const count = Number(state.stats && state.stats.lowStockCount ? state.stats.lowStockCount : 0);
+  dot.hidden = count <= 0;
 }
 
 function showToast(message, isError = false) {
@@ -221,7 +231,7 @@ function showToast(message, isError = false) {
 }
 
 function heading(title, description, actions = "") {
-  return `<div class="page-heading"><div><div class="eyebrow">Kasirly / ${escapeHTML(title)}</div><h1>${escapeHTML(title)}</h1><p>${escapeHTML(description)}</p></div><div class="heading-actions">${actions}</div></div>`;
+  return `<div class="page-heading"><div><div class="eyebrow">Kasirly · ${escapeHTML(title)}</div><h1>${escapeHTML(title)}</h1><p>${escapeHTML(description)}</p></div><div class="heading-actions">${actions}</div></div>`;
 }
 
 function transactionsForDays(days) {
@@ -256,13 +266,13 @@ function renderDashboard() {
   const options = `<select class="select-control" id="dashboardPeriod" aria-label="Periode dashboard"><option value="7" ${selectedPeriod === "7" ? "selected" : ""}>7 hari terakhir</option><option value="30" ${selectedPeriod === "30" ? "selected" : ""}>30 hari terakhir</option></select><button class="button primary" data-action="go-pos"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Transaksi baru</button>`;
   content.innerHTML = `${heading("Dashboard", "Pantau performa tokomu hari ini.", options)}
     <section class="stats-grid">
-      ${statCard("Total penjualan", money(periodRevenue), `${growth >= 0 ? "↗" : "↘"} ${Math.abs(growth)}%`, `vs. ${selectedPeriod} hari sebelumnya`, "purple", chartLine([4, 8, 6, 12, 9, 17, 15]))}
-      ${statCard("Total transaksi", periodCount, `${todayCount} transaksi`, "terjadi hari ini", "blue", chartLine([5, 6, 4, 9, 8, 13, 16]))}
-      ${statCard("Rata-rata transaksi", money(periodCount ? periodRevenue / periodCount : 0), "Per transaksi", "dalam periode ini", "orange", chartLine([7, 5, 11, 8, 12, 10, 16]))}
-      ${statCard("Nilai persediaan", money(inventoryValue), `${stats.totalProducts || state.products.length} produk`, "tersedia di tokomu", "green", chartLine([5, 11, 8, 13, 10, 15, 17]))}
+      ${statCard("Total penjualan", money(periodRevenue), `${growth >= 0 ? "↗" : "↘"} ${Math.abs(growth)}%`, `vs. ${selectedPeriod} hari sebelumnya`, "accent")}
+      ${statCard("Total transaksi", periodCount, `${todayCount} transaksi`, "terjadi hari ini", "accent")}
+      ${statCard("Rata-rata transaksi", money(periodCount ? periodRevenue / periodCount : 0), "Per transaksi", "dalam periode ini", "accent")}
+      ${statCard("Nilai persediaan", money(inventoryValue), `${stats.totalProducts || state.products.length} produk`, "tersedia di tokomu", "accent")}
     </section>
     <section class="panel analytics-panel" id="analyticsSection">
-      <div class="panel-heading"><div><h2>Analisis & Insight</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh (seed), bukan penjualan nyata.</p></div></div>
+      <div class="panel-heading"><div><h2>Analisis & Wawasan</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh, bukan penjualan nyata.</p></div></div>
       <div class="analytics-loading">Memuat analisis...</div>
     </section>
     <section class="dashboard-grid">
@@ -271,7 +281,7 @@ function renderDashboard() {
         <div class="chart-wrap"><canvas id="salesChart" role="img" aria-label="Grafik penjualan harian"></canvas></div>
       </div>
       <div class="panel summary-panel">
-        <div class="panel-heading"><div><h2>Ringkasan hari ini</h2><p>${dateFormat(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div><span class="stat-icon purple"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg></span></div>
+        <div class="panel-heading"><div><h2>Ringkasan hari ini</h2><p>${dateFormat(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div><span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg></span></div>
         <p class="summary-caption">Total penjualan</p><p class="summary-total">${money(todayRevenue)}</p>
         <div class="summary-list"><div class="summary-row"><span>Transaksi selesai</span><strong>${todayCount} transaksi</strong></div><div class="summary-row"><span>Stok menipis</span><strong class="${lowStock.length ? "" : "good"}">${lowStock.length} produk</strong></div><div class="summary-row"><span>Produk terjual</span><strong>${todayItems} item</strong></div></div>
         <div class="progress-track" aria-label="Persediaan sehat"><span style="width:${state.products.length ? Math.max(4, Math.round((state.products.filter((item) => item.stock > LOW_STOCK_MAX).length / state.products.length) * 100)) : 0}%"></span></div>
@@ -281,7 +291,7 @@ function renderDashboard() {
       <div class="panel-heading table-head"><div class="table-title-wrap"><h2>Transaksi terbaru</h2><span class="count-pill">${stats.totalTransactions} transaksi</span></div><button class="text-link" data-action="navigate" data-page="transaksi">Lihat semua →</button></div>
       ${renderTransactionTable(recent, false)}
     </section>
-    ${lowStock.length ? `<section class="panel table-panel" style="margin-top:17px"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Perlu restock</h2><span class="count-pill">${lowStock.length} produk</span></div><button class="text-link" data-action="navigate" data-page="produk">Kelola produk →</button></div><div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>KATEGORI</th><th>STOK TERSISA</th><th>HARGA</th></tr></thead><tbody>${lowStock.map((item) => `<tr><td><strong>${escapeHTML(item.emoji)} &nbsp;${escapeHTML(item.name)}</strong></td><td>${escapeHTML(item.category)}</td><td><span class="status pending">${item.stock} tersisa</span></td><td><strong>${money(item.price)}</strong></td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
+    ${lowStock.length ? `<section class="panel table-panel" style="margin-top:17px"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Perlu restock</h2><span class="count-pill">${lowStock.length} produk</span></div><button class="text-link" data-action="navigate" data-page="produk">Kelola produk →</button></div><div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>KATEGORI</th><th>STOK TERSISA</th><th>HARGA</th></tr></thead><tbody>${lowStock.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar">${escapeHTML(productInitials(item.name))}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.category)}</td><td><span class="status pending">${item.stock} tersisa</span></td><td><strong>${money(item.price)}</strong></td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
   drawSalesChart(dashboardDailyData(), Number(selectedPeriod));
     loadAnalytics();
 }
@@ -343,7 +353,7 @@ async function loadAnalytics() {
     renderAnalytics(section, data);
   } catch (error) {
     if (token !== navToken) return;
-    section.innerHTML = '<div class="panel-heading"><div><h2>Analisis & Insight</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh (seed), bukan penjualan nyata.</p></div></div>' +
+    section.innerHTML = '<div class="panel-heading"><div><h2>Analisis & Wawasan</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh, bukan penjualan nyata.</p></div></div>' +
       '<div class="analytics-error">Gagal memuat analisis. Silakan muat ulang halaman.</div>';
   }
 }
@@ -363,10 +373,10 @@ function renderAnalytics(section, data) {
   const avgItems = t.avgItemsDone ? Number(t.avgItemsDone).toFixed(2).replace(".", ",") : "0,00";
   const avgItems30 = d30.avgItems ? Number(d30.avgItems).toFixed(2).replace(".", ",") : "0,00";
   const kpi = '<div class="stats-grid">' +
-    statCard("Pertumbuhan penjualan 30 hari", analyticsPct(g.revenue30), analyticsArrow(g.revenue30), "vs 30 hari sebelumnya", "purple", "") +
-    statCard("Rata-rata belanja / transaksi", money(t.avgBasketDone || 0), "—", "30 hari terakhir: " + money(d30.avgBasket || 0), "blue", "") +
-    statCard("Rata-rata item / transaksi", avgItems + " item", "—", "30 hari terakhir: " + avgItems30 + " item", "green", "") +
-    statCard("Produk stok menipis", analyticsNum(stock.low5) + " produk", "—", analyticsNum(stock.outOfStock) + " produk stok habis", "orange", "") +
+    statCard("Pertumbuhan penjualan 30 hari", analyticsPct(g.revenue30), analyticsArrow(g.revenue30), "vs 30 hari sebelumnya", "accent") +
+    statCard("Rata-rata belanja / transaksi", money(t.avgBasketDone || 0), "—", "30 hari terakhir: " + money(d30.avgBasket || 0), "accent") +
+    statCard("Rata-rata item / transaksi", avgItems + " item", "—", "30 hari terakhir: " + avgItems30 + " item", "accent") +
+    statCard("Produk stok menipis", analyticsNum(stock.low5) + " produk", "—", analyticsNum(stock.outOfStock) + " produk stok habis", "accent") +
     '</div>';
   const charts = '<div class="analytics-charts">' +
     '<div class="panel analytics-chart-panel analytics-chart-wide"><div class="panel-heading"><div><h3>Tren penjualan bulanan</h3><p>Pendapatan per bulan (status Selesai)</p></div></div><div class="analytics-chart-wrap"><canvas id="analyticsMonthlyChart"></canvas></div></div>' +
@@ -380,8 +390,8 @@ function renderAnalytics(section, data) {
     '<section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk paling lambat terjual (30 hari)</h2><span class="count-pill">' + analyticsNum(unsold.d30) + ' produk tidak terjual</span></div></div><p class="analytics-note">' + (Number(unsold.d30) > 0 ? analyticsNum(unsold.d30) + ' produk belum terjual dalam 30 hari terakhir; di bawah ini 10 produk dengan penjualan 30 hari paling sedikit.' : 'Semua produk masih terjual dalam 30 hari terakhir; di bawah ini 10 produk dengan penjualan 30 hari paling sedikit.') + '</p><div class="table-wrap"><table class="analytics-table"><thead><tr><th>Produk</th><th>SKU</th><th>Stok</th><th>Terjual 30 hari</th><th>Terakhir terjual</th></tr></thead><tbody>' + slowRows + '</tbody></table></div></section>' +
     '</div>';
   const insights = analyticsInsights(data);
-  const insightHtml = '<section class="panel analytics-insight"><div class="panel-heading"><div><h2>Insight Bisnis</h2><p>Temuan otomatis dari angka-angka di atas</p></div></div><ul class="analytics-insight-list">' + insights + '</ul><p class="analytics-foot">Periode data: ' + escapeHTML(firstTx) + ' s.d. ' + escapeHTML(lastTx) + ' (data contoh / seed 12 bulan, bukan penjualan toko sungguhan). Pendapatan hanya menghitung transaksi berstatus Selesai.</p></section>';
-  section.innerHTML = '<div class="panel-heading"><div><h2>Analisis & Insight</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh (seed), bukan penjualan nyata.</p></div></div>' + kpi + charts + tables + insightHtml;
+  const insightHtml = '<section class="panel analytics-insight"><div class="panel-heading"><div><h2>Wawasan Bisnis</h2><p>Temuan otomatis dari angka-angka di atas</p></div></div><ul class="analytics-insight-list">' + insights + '</ul><p class="analytics-foot">Periode data: ' + escapeHTML(firstTx) + ' s.d. ' + escapeHTML(lastTx) + ' (data contoh 12 bulan, bukan penjualan toko sungguhan). Pendapatan hanya menghitung transaksi berstatus Selesai.</p></section>';
+  section.innerHTML = '<div class="panel-heading"><div><h2>Analisis & Wawasan</h2><p>Agregasi penjualan 12 bulan terakhir - data contoh, bukan penjualan nyata.</p></div></div>' + kpi + charts + tables + insightHtml;
   drawAnalyticsCharts(data);
 }
 
@@ -491,7 +501,7 @@ function drawAnalyticsCharts(data) {
         type: "line",
         data: {
           labels: monthly.map(function (row) { return row.month; }),
-          datasets: [{ label: "Pendapatan (Rp)", data: monthly.map(function (row) { return row.revenue; }), borderColor: "#a89df7", backgroundColor: "rgba(168, 157, 247, 0.15)", fill: true, tension: 0.3, pointRadius: 3 }]
+          datasets: [{ label: "Pendapatan (Rp)", data: monthly.map(function (row) { return row.revenue; }), borderColor: "#1b47c4", backgroundColor: "rgba(27, 71, 196, 0.12)", fill: true, tension: 0.3, pointRadius: 3 }]
         },
         options: {
           responsive: true,
@@ -513,7 +523,7 @@ function drawAnalyticsCharts(data) {
         type: "doughnut",
         data: {
           labels: categories.map(function (row) { return row.category; }),
-          datasets: [{ data: categories.map(function (row) { return row.revenue; }), backgroundColor: categories.map(function (_, index) { return ["#a89df7", "#7dd3fc", "#fbbf24", "#34d399", "#fb7185", "#f97316", "#22d3ee", "#a3e635", "#e879f9", "#facc15", "#60a5fa", "#f472b6"][index % 12]; }), borderWidth: 0 }]
+          datasets: [{ data: categories.map(function (row) { return row.revenue; }), backgroundColor: categories.map(function (_, index) { return ["#1b47c4", "#d97706", "#0d7a5a", "#c0532f", "#5b7fd4", "#b45309", "#12805c", "#a63d24", "#7ea2ff", "#e8a23d", "#3aa17e", "#d97b5a"][index % 12]; }), borderWidth: 0 }]
         },
         options: {
           responsive: true,
@@ -531,7 +541,7 @@ function drawAnalyticsCharts(data) {
         type: "bar",
         data: {
           labels: hourly.map(function (row) { return String(row.hour).padStart(2, "0"); }),
-          datasets: [{ label: "Transaksi", data: hourly.map(function (row) { return row.transactions; }), backgroundColor: "#a89df7", borderRadius: 4 }]
+          datasets: [{ label: "Transaksi", data: hourly.map(function (row) { return row.transactions; }), backgroundColor: "#1b47c4", borderRadius: 4 }]
         },
         options: {
           responsive: true,
@@ -549,23 +559,17 @@ function drawAnalyticsCharts(data) {
     }
   });
 }
-function chartLine(points) {
-  return `<svg class="sparkline" viewBox="0 0 58 22" aria-hidden="true"><polyline points="${points.map((point, index) => `${index * 9},${20 - point}`).join(" ")}"/></svg>`;
+function statCard(label, value, trend, foot, color = "accent") {
+  const down = trend.startsWith("↘") || trend.startsWith("▼");
+  return `<article class="stat-card"><div class="stat-top"><span class="stat-label">${label}</span><span class="stat-icon ${color}">${statIcon(label)}</span></div><div class="stat-value">${escapeHTML(value)}</div><div class="stat-foot"><span class="trend${down ? " down" : ""}">${escapeHTML(trend)}</span><span>${escapeHTML(foot)}</span></div></article>`;
 }
 
-function statCard(label, value, trend, foot, color, spark) {
-  const down = trend.startsWith("↘");
-  return `<article class="stat-card"><div class="stat-top"><span class="stat-label">${label}</span><span class="stat-icon ${color}">${statIcon(color)}</span></div><div class="stat-value">${escapeHTML(value)}</div><div class="stat-foot"><span class="trend${down ? " down" : ""}">${escapeHTML(trend)}</span><span>${escapeHTML(foot)}</span>${spark}</div></article>`;
-}
-
-function statIcon(color) {
-  const icons = {
-    purple: '<svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM7 7V4h10v3m-5 4v5m-2-2h4"/></svg>',
-    blue: '<svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-11 4h2m4 0h2m-8 3h2"/></svg>',
-    orange: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-.7-1.5-1-2.7-1-1.4 0-2.3.7-2.3 1.7 0 2.7 5.2 1.2 5.2 4.2 0 1.1-1 2-2.7 2-1.2 0-2.2-.4-2.9-1.2M12 6.5v11"/></svg>',
-    green: '<svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM8 7V4h8v3m-8 5h8m-8 4h5"/></svg>'
-  };
-  return icons[color];
+function statIcon(label = "") {
+  const key = String(label).toLowerCase();
+  if (key.includes("transaksi") && !key.includes("rata")) return '<svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h5M10 13h6m-6 4h6"/></svg>';
+  if (key.includes("persediaan") || key.includes("stok") || key.includes("item") || key.includes("terjual")) return '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>';
+  if (key.includes("rata") || key.includes("pertumbuhan")) return '<svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg>';
+  return '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>';
 }
 
 function renderTransactionTable(transactions, clickable = true) {
@@ -606,7 +610,7 @@ function drawSalesChart(transactions, days) {
     return { date: start, total };
   });
   const max = Math.max(50000, ...points.map((point) => point.total));
-  context.font = "9px 'DM Sans', sans-serif";
+  context.font = "12px 'IBM Plex Mono', monospace";
   context.textBaseline = "middle";
   for (let index = 0; index <= 4; index += 1) {
     const y = padding.top + plotHeight * index / 4;
@@ -629,13 +633,13 @@ function drawSalesChart(transactions, days) {
     context.lineTo(coords[0].x, padding.top + plotHeight);
     context.closePath();
     const fill = context.createLinearGradient(0, padding.top, 0, height - padding.bottom);
-    fill.addColorStop(0, "#7669ea2e");
-    fill.addColorStop(1, "#7669ea00");
+    fill.addColorStop(0, "rgba(27, 71, 196, 0.18)");
+    fill.addColorStop(1, "rgba(27, 71, 196, 0)");
     context.fillStyle = fill;
     context.fill();
     context.beginPath();
     coords.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
-    context.strokeStyle = "#7164e8";
+    context.strokeStyle = "#1b47c4";
     context.lineWidth = 2.5;
     context.lineJoin = "round";
     context.lineCap = "round";
@@ -646,7 +650,7 @@ function drawSalesChart(transactions, days) {
     context.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
     context.fillStyle = chartThemeColors().point;
     context.fill();
-    context.strokeStyle = "#7164e8";
+    context.strokeStyle = "#1b47c4";
     context.lineWidth = 2;
     context.stroke();
     context.fillStyle = chartThemeColors().tick;
@@ -665,7 +669,7 @@ function renderProducts() {
   content.innerHTML = `${heading("Produk", "Atur katalog, harga, dan stok tokomu.", actions)}
     <div class="toolbar"><label class="toolbar-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="productSearch" value="${escapeHTML(productFilter)}" placeholder="Cari nama atau SKU produk..." /></label><div class="toolbar-spacer"></div><select class="select-control" id="productCategoryFilter">${categories.map((category) => `<option ${category === productCategoryFilter ? "selected" : ""}>${escapeHTML(category)}</option>`).join("")}</select></div>
     <section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Daftar produk</h2><span class="count-pill">${productsPage.total} produk</span></div><button class="button" data-action="export-products">Ekspor CSV</button></div>
-    ${filtered.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>SKU</th><th>KATEGORI</th><th>HARGA</th><th>STOK</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>${filtered.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar" style="font-size:15px">${escapeHTML(item.emoji)}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.id)}</td><td>${escapeHTML(item.category)}</td><td><strong>${money(item.price)}</strong></td><td>${item.stock} unit</td><td><span class="status ${item.stock === 0 ? "danger" : isLowStock(item.stock) ? "pending" : ""}">${item.stock === 0 ? "Habis" : isLowStock(item.stock) ? "Stok menipis" : "Tersedia"}</span></td><td><button class="text-link" data-action="edit-product" data-id="${escapeHTML(item.id)}">Edit</button><button class="text-link" style="margin-left:9px;color:#dc6969" data-action="delete-product" data-id="${escapeHTML(item.id)}">Hapus</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Produk tidak ditemukan</strong>Coba kata kunci atau kategori yang berbeda.</div>`}
+    ${filtered.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>SKU</th><th>KATEGORI</th><th>HARGA</th><th>STOK</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>${filtered.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar">${escapeHTML(productInitials(item.name))}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.id)}</td><td>${escapeHTML(item.category)}</td><td><strong>${money(item.price)}</strong></td><td>${item.stock} unit</td><td><span class="status ${item.stock === 0 ? "danger" : isLowStock(item.stock) ? "pending" : ""}">${item.stock === 0 ? "Habis" : isLowStock(item.stock) ? "Stok menipis" : "Tersedia"}</span></td><td><button class="text-link" data-action="edit-product" data-id="${escapeHTML(item.id)}">Edit</button><button class="text-link danger-link" data-action="delete-product" data-id="${escapeHTML(item.id)}">Hapus</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Produk tidak ditemukan</strong>Coba kata kunci atau kategori yang berbeda.</div>`}
     <div class="table-footer"><span>Menampilkan ${state.products.length} dari ${productsPage.total} produk</span><div class="pagination"><button class="button small" data-action="products-prev" ${productsPage.page <= 1 ? "disabled" : ""}>Sebelumnya</button><button class="page-number active">${productsPage.page}</button><span>Halaman ${productsPage.page} dari ${productsPage.totalPages}</span><button class="button small" data-action="products-next" ${productsPage.page >= productsPage.totalPages ? "disabled" : ""}>Berikutnya</button></div></div></section>`;
 }
 
@@ -681,8 +685,21 @@ function renderTransactions() {
 function syncCartDraftFromDom() {
   const customerInput = document.querySelector("#customerName");
   const paymentSelect = document.querySelector("#paymentMethod");
+  const cashInput = document.querySelector("#cashReceived");
   if (customerInput) cartCustomer = customerInput.value;
   if (paymentSelect) cartPayment = paymentSelect.value;
+  if (cashInput) cartCash = cashInput.value;
+}
+function cartSubtotal() {
+  return cart.reduce((sum, line) => sum + line.price * line.qty, 0);
+}
+function updateCashChange() {
+  const el = document.querySelector("#cashChange");
+  if (!el) return;
+  const cash = Number(cartCash) || 0;
+  const change = cash - cartSubtotal();
+  el.textContent = cartCash === "" ? "—" : money(Math.max(change, 0));
+  el.closest(".cart-summary-row")?.classList.toggle("change", change >= 0 && cartCash !== "");
 }
 
 function renderPos() {
@@ -720,9 +737,9 @@ function renderPos() {
           ${
             products
               .map(
-                (item, index) =>
+                (item) =>
                   `<button type="button" class="product-card" data-action="add-cart" data-id="${escapeHTML(String(item.id))}" ${item.stock <= 0 ? "disabled" : ""}>
-                    <span class="product-art art-${index % 6}">${escapeHTML(item.emoji || "📦")}</span>
+                    <span class="product-art" aria-hidden="true">${escapeHTML(productInitials(item.name))}</span>
                     <strong>${escapeHTML(item.name)}</strong>
                     <small>Stok ${Number(item.stock) || 0} · ${escapeHTML(item.category)}</small>
                     <span class="product-price">${money(item.price)}</span>
@@ -760,13 +777,14 @@ function renderPos() {
                       </div>`
                   )
                   .join("")
-              : `<div class="cart-empty"><div><span>🛍️</span>Keranjang masih kosong.<br>Pilih produk untuk memulai.</div></div>`
+              : `<div class="cart-empty"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>Keranjang masih kosong.<br>Pilih produk untuk memulai.</div></div>`
           }
         </div>
         <div class="cart-summary">
           <div class="cart-summary-row"><span>Subtotal (${cartCount} item)</span><strong>${money(subtotal)}</strong></div>
           <div class="cart-summary-row"><span>Pajak</span><strong>Rp0</strong></div>
           <div class="cart-summary-row total"><span>Total pembayaran</span><strong>${money(subtotal)}</strong></div>
+          ${cartPayment === "Tunai" ? `<div class="cart-summary-row"><span>Kembalian</span><strong id="cashChange">${cartCash === "" ? "—" : money(Math.max((Number(cartCash) || 0) - subtotal, 0))}</strong></div>` : ""}
         </div>
         <div class="cart-customer">
           <label class="field-label" for="paymentMethod">Metode pembayaran</label>
@@ -779,6 +797,15 @@ function renderPos() {
               .join("")}
           </select>
         </div>
+        ${cartPayment === "Tunai" ? `<div class="cart-customer">
+          <label class="field-label" for="cashReceived">Nominal bayar tunai (Rp)</label>
+          <input class="field-control mono" id="cashReceived" type="number" inputmode="numeric" min="0" step="500" value="${escapeHTML(cartCash)}" placeholder="Contoh: 100000" />
+          <div class="cash-quick">
+            <button type="button" data-action="cash-quick" data-amount="${subtotal}">Uang pas</button>
+            <button type="button" data-action="cash-quick" data-amount="50000">Rp50.000</button>
+            <button type="button" data-action="cash-quick" data-amount="100000">Rp100.000</button>
+          </div>
+        </div>` : ""}
         <button type="button" class="button primary cart-checkout" data-action="checkout" ${!cart.length || isCheckingOut ? "disabled" : ""}>
           ${isCheckingOut ? "Memproses transaksi..." : "Selesaikan transaksi &nbsp; →"}
         </button>
@@ -806,10 +833,10 @@ async function renderReports() {
   const period = Number(report.period || reportPeriod);
   const actions = `<div class="report-filter"><select class="select-control" id="reportPeriod"><option value="7" ${reportPeriod === "7" ? "selected" : ""}>7 hari terakhir</option><option value="30" ${reportPeriod === "30" ? "selected" : ""}>30 hari terakhir</option><option value="90" ${reportPeriod === "90" ? "selected" : ""}>90 hari terakhir</option></select><button class="button" data-action="export-report">Ekspor laporan</button></div>`;
   content.innerHTML = `${heading("Laporan", "Analisis penjualan dan metode pembayaran.", actions)}
-    <section class="stats-grid">${statCard("Total pendapatan", money(revenue), "Pendapatan bersih", "dari transaksi selesai", "purple", chartLine([4, 8, 6, 12, 9, 17, 15]))}${statCard("Transaksi", transactionCount, "Selesai", "dalam periode laporan", "blue", chartLine([5, 6, 4, 9, 8, 13, 16]))}${statCard("Produk terjual", itemsSold, "Total item", "dalam periode laporan", "orange", chartLine([7, 5, 11, 8, 12, 10, 16]))}${statCard("Rata-rata transaksi", money(transactionCount ? revenue / transactionCount : 0), "Nilai rata-rata", "per transaksi selesai", "green", chartLine([5, 11, 8, 13, 10, 15, 17]))}</section>
+    <section class="stats-grid">${statCard("Total pendapatan", money(revenue), "Pendapatan bersih", "dari transaksi selesai", "accent")}${statCard("Transaksi", transactionCount, "Selesai", "dalam periode laporan", "accent")}${statCard("Produk terjual", itemsSold, "Total item", "dalam periode laporan", "accent")}${statCard("Rata-rata transaksi", money(transactionCount ? revenue / transactionCount : 0), "Nilai rata-rata", "per transaksi selesai", "accent")}</section>
     <section class="report-grid"><div class="panel"><div class="panel-heading"><div><h2>Penjualan harian</h2><p>Ringkasan dalam periode laporan</p></div><span class="chart-legend"><span class="legend-dot"></span>Pendapatan</span></div><div class="chart-wrap"><canvas id="salesChart" role="img" aria-label="Grafik penjualan laporan"></canvas></div></div>
-    <div class="panel"><div class="panel-heading"><div><h2>Metode pembayaran</h2><p>Komposisi transaksi selesai</p></div></div>${paymentSummary.length ? `<div class="report-breakdown">${paymentSummary.map((item) => `<div><div class="breakdown-row"><span>${escapeHTML(item.method)}</span><span class="breakdown-bar"><span style="width:${item.share}%"></span></span><strong>${item.share}%</strong></div><div style="margin:5px 0 0 99px;color:#a1a4b1;font-size:9px">${money(item.total)}</div></div>`).join("")}</div>` : `<div class="empty-state">Belum ada data pembayaran.</div>`}<p class="report-note">Data laporan diambil dari server dan diperbarui otomatis setiap transaksi selesai.</p></div></section>
-    <section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk terlaris</h2><span class="count-pill">${bestProducts.length} produk</span></div></div>${bestProducts.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>KATEGORI</th><th>UNIT TERJUAL</th><th>TOTAL PENDAPATAN</th></tr></thead><tbody>${bestProducts.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar" style="font-size:15px">${escapeHTML(item.emoji)}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.category)}</td><td>${item.qty} unit</td><td><strong>${money(Number(item.revenue || 0))}</strong></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Belum ada produk terjual</strong>Data produk terlaris akan muncul setelah transaksi.</div>`}</section>`;
+    <div class="panel"><div class="panel-heading"><div><h2>Metode pembayaran</h2><p>Komposisi transaksi selesai</p></div></div>${paymentSummary.length ? `<div class="report-breakdown">${paymentSummary.map((item) => `<div><div class="breakdown-row"><span>${escapeHTML(item.method)}</span><span class="breakdown-bar"><span style="width:${item.share}%"></span></span><strong>${item.share}%</strong></div><div class="breakdown-amount">${money(item.total)}</div></div>`).join("")}</div>` : `<div class="empty-state">Belum ada data pembayaran.</div>`}<p class="report-note">Data laporan diambil dari server dan diperbarui otomatis setiap transaksi selesai.</p></div></section>
+    <section class="panel table-panel"><div class="panel-heading table-head"><div class="table-title-wrap"><h2>Produk terlaris</h2><span class="count-pill">${bestProducts.length} produk</span></div></div>${bestProducts.length ? `<div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>KATEGORI</th><th>UNIT TERJUAL</th><th>TOTAL PENDAPATAN</th></tr></thead><tbody>${bestProducts.map((item) => `<tr><td><div class="customer-cell"><span class="mini-avatar">${escapeHTML(productInitials(item.name))}</span><strong>${escapeHTML(item.name)}</strong></div></td><td>${escapeHTML(item.category)}</td><td>${item.qty} unit</td><td><strong>${money(Number(item.revenue || 0))}</strong></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state"><strong>Belum ada produk terjual</strong>Data produk terlaris akan muncul setelah transaksi.</div>`}</section>`;
   drawSalesChart(reportDailyData(), period);
 }
 
@@ -896,7 +923,7 @@ async function initializeApp() {
   } catch (error) {
     if (token !== navToken) return;
     console.error("Gagal menghubungkan aplikasi ke backend:", error);
-    content.innerHTML = `<section class="panel" style="max-width:560px;margin:12vh auto;padding:32px;text-align:center"><div class="stat-icon purple" style="margin:0 auto 15px"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"/></svg></div><h2 style="margin-bottom:8px;font:700 16px Manrope,sans-serif">Backend belum tersambung</h2><p style="margin-bottom:18px;color:#9297a8;font-size:11px">${escapeHTML(error.message)}</p><button class="button primary" data-action="retry-backend">Coba sambungkan lagi</button></section>`;
+    content.innerHTML = `<section class="panel" style="max-width:560px;margin:12vh auto;padding:32px;text-align:center"><div class="stat-icon" style="margin:0 auto 15px"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z"/></svg></div><h2 style="margin-bottom:8px">Backend belum tersambung</h2><p style="margin-bottom:18px;color:var(--text-secondary);font-size:14px">${escapeHTML(error.message)}</p><button class="button primary" data-action="retry-backend">Coba sambungkan lagi</button></section>`;
   }
 }
 
@@ -915,7 +942,9 @@ function navigate(page, options = {}) {
   initializeApp();
 }
 
+let modalReturnFocus = null;
 function openModal(title, description, body, onSubmit) {
+  modalReturnFocus = document.activeElement;
   modalLayer.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">${escapeHTML(title)}</h2><p>${escapeHTML(description)}</p></div><button class="modal-close" type="button" data-action="close-modal" aria-label="Tutup">×</button></div>${body}</div>`;
   modalLayer.onclick = (event) => {
     if (event.target === modalLayer || event.target.closest("[data-action='close-modal']")) closeModal();
@@ -928,12 +957,30 @@ function openModal(title, description, body, onSubmit) {
       showToast(error.message || "Perubahan gagal disimpan.", true);
     }
   });
-  modalLayer.querySelector("input")?.focus();
+  modalLayer.onkeydown = (event) => {
+    if (event.key !== "Tab") return;
+    const focusable = [...modalLayer.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.disabled && el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  (modalLayer.querySelector("input, select, textarea") || modalLayer.querySelector(".modal-close"))?.focus();
 }
 
 function closeModal() {
   modalLayer.innerHTML = "";
   modalLayer.onclick = null;
+  modalLayer.onkeydown = null;
+  if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+  modalReturnFocus = null;
 }
 
 function productForm(product = null) {
@@ -941,7 +988,6 @@ function productForm(product = null) {
   const fields = `<form><div class="form-grid">
     <div class="form-field full"><label class="field-label" for="productName">Nama produk</label><input class="field-control" id="productName" name="name" required maxlength="60" value="${escapeHTML(product?.name || "")}" placeholder="Contoh: Kopi susu gula aren" /></div>
     <div class="form-field"><label class="field-label" for="productCategory">Kategori</label><select class="field-control" id="productCategory" name="category"><option ${product?.category === "Minuman" ? "selected" : ""}>Minuman</option><option ${product?.category === "Makanan" ? "selected" : ""}>Makanan</option><option ${product?.category === "Snack" ? "selected" : ""}>Snack</option><option ${product?.category && !["Minuman", "Makanan", "Snack"].includes(product.category) ? "selected" : ""}>${product?.category && !["Minuman", "Makanan", "Snack"].includes(product.category) ? escapeHTML(product.category) : "Lainnya"}</option></select></div>
-    <div class="form-field"><label class="field-label" for="productEmoji">Ikon produk</label><select class="field-control" id="productEmoji" name="emoji">${["📦", "☕", "🥐", "🍵", "🥖", "🍋", "🍪", "🥪", "💧", "🍩"].map((emoji) => `<option ${product?.emoji === emoji ? "selected" : ""}>${emoji}</option>`).join("")}</select></div>
     <div class="form-field"><label class="field-label" for="productPrice">Harga (Rp)</label><input class="field-control" id="productPrice" type="number" name="price" required min="500" step="500" value="${product?.price || ""}" placeholder="18000" /></div>
     <div class="form-field"><label class="field-label" for="productStock">Stok</label><input class="field-control" id="productStock" type="number" name="stock" required min="0" step="1" value="${product?.stock ?? ""}" placeholder="20" /></div>
   </div><div class="form-actions"><button class="button" type="button" data-action="close-modal">Batal</button><button class="button primary" type="submit">${editing ? "Simpan perubahan" : "Tambah produk"}</button></div></form>`;
@@ -953,7 +999,7 @@ function productForm(product = null) {
       showToast("Periksa kembali nama, harga, dan stok produk.", true);
       return;
     }
-    const values = { name, category: String(form.get("category")), emoji: String(form.get("emoji")), price, stock };
+    const values = { name, category: String(form.get("category")), emoji: product?.emoji || "📦", price, stock };
     const result = await apiRequest(editing ? `/api/products/${encodeURIComponent(product.id)}` : "/api/products", {
       method: editing ? "PUT" : "POST",
       body: JSON.stringify(values)
@@ -966,10 +1012,21 @@ function productForm(product = null) {
   });
 }
 
-function transactionDetail(id) {
+function transactionDetail(id, cashInfo = null) {
   const transaction = state.transactions.find((item) => item.id === id);
   if (!transaction) return;
-  const body = `<div class="detail-list"><div class="detail-row"><span>ID transaksi</span><strong>${escapeHTML(transaction.id)}</strong></div><div class="detail-row"><span>Nama pelanggan</span><strong>${escapeHTML(transaction.customer)}</strong></div><div class="detail-row"><span>Tanggal</span><strong>${dateFormat(transaction.date, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</strong></div><div class="detail-row"><span>Pembayaran</span><strong>${escapeHTML(transaction.payment)}</strong></div><div class="detail-row"><span>Status</span><span class="status">${escapeHTML(transaction.status)}</span></div></div><div class="detail-products">${transaction.items.map((item) => `<div class="detail-row"><span>${escapeHTML(item.name)} × ${item.qty}</span><strong>${money(item.price * item.qty)}</strong></div>`).join("")}<div class="detail-row" style="padding-top:11px;margin-top:5px;border-top:1px solid #ececf3"><strong>Total</strong><strong>${money(transaction.total)}</strong></div></div><div class="form-actions"><button class="button" data-action="close-modal">Tutup</button>${transaction.status === "Selesai" && isAdmin() ? `<button class="button danger" data-action="cancel-transaction" data-id="${escapeHTML(transaction.id)}">Batalkan transaksi</button>` : ""}</div>`;
+  const body = `<div class="detail-list"><div class="detail-row"><span>ID transaksi</span><strong>${escapeHTML(transaction.id)}</strong></div><div class="detail-row"><span>Nama pelanggan</span><strong>${escapeHTML(transaction.customer)}</strong></div><div class="detail-row"><span>Tanggal</span><strong>${dateFormat(transaction.date, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</strong></div><div class="detail-row"><span>Pembayaran</span><strong>${escapeHTML(transaction.payment)}</strong></div><div class="detail-row"><span>Status</span><span class="status ${transaction.status === "Dibatalkan" ? "cancelled" : ""}">${escapeHTML(transaction.status)}</span></div></div><div class="detail-products">${transaction.items.map((item) => `<div class="detail-row"><span>${escapeHTML(item.name)} × ${item.qty}</span><strong>${money(item.price * item.qty)}</strong></div>`).join("")}<div class="detail-row" style="padding-top:11px;margin-top:5px;border-top:1px solid var(--border)"><strong>Total</strong><strong>${money(transaction.total)}</strong></div></div>
+  <div class="receipt-preview" aria-label="Pratinjau struk transaksi">
+    <p class="receipt-brand">KASIRLY</p>
+    <p class="receipt-sub">${escapeHTML(transaction.id)} · ${dateFormat(transaction.date, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
+    <dl>
+      ${transaction.items.map((item) => `<div><dt>${escapeHTML(item.name)} × ${item.qty}</dt><dd>${money(item.price * item.qty)}</dd></div>`).join("")}
+      <div class="receipt-total"><dt>Total</dt><dd>${money(transaction.total)}</dd></div>
+      <div><dt>Pembayaran (${escapeHTML(transaction.payment)})</dt><dd>${money(cashInfo ? cashInfo.cashReceived : transaction.total)}</dd></div>
+      ${cashInfo ? `<div><dt>Kembali</dt><dd>${money(cashInfo.cashChange)}</dd></div>` : ""}
+    </dl>
+  </div>
+  <div class="form-actions"><button class="button" data-action="print-receipt">Cetak struk</button><button class="button" data-action="close-modal">Tutup</button>${transaction.status === "Selesai" && isAdmin() ? `<button class="button danger" data-action="cancel-transaction" data-id="${escapeHTML(transaction.id)}">Batalkan transaksi</button>` : ""}</div>`;
   openModal("Detail transaksi", "Rincian pembayaran dan produk yang dibeli.", body);
 }
 
@@ -1022,6 +1079,11 @@ async function checkout() {
   syncCartDraftFromDom();
   const customer = cartCustomer.trim() || "Pelanggan umum";
   const payment = cartPayment || "Tunai";
+  const cashReceived = Number(cartCash) || 0;
+  if (payment === "Tunai" && cashReceived < cartSubtotal()) {
+    return showToast("Nominal bayar tunai kurang dari total pembayaran.", true);
+  }
+  const cashChange = payment === "Tunai" ? cashReceived - cartSubtotal() : 0;
 
   isCheckingOut = true;
   const checkoutBtn = document.querySelector('[data-action="checkout"]');
@@ -1045,9 +1107,10 @@ async function checkout() {
     cart = [];
     cartCustomer = "";
     cartPayment = "Tunai";
+    cartCash = "";
     navigate("transaksi");
     showToast(`Transaksi ${result.transaction.id} berhasil disimpan.`);
-    transactionDetail(result.transaction.id);
+    transactionDetail(result.transaction.id, payment === "Tunai" ? { cashReceived, cashChange } : null);
   } catch (error) {
     showToast(error.message || "Transaksi gagal disimpan.", true);
   } finally {
@@ -1125,6 +1188,7 @@ async function handleDocumentClick(event) {
     cart = [];
     cartCustomer = "";
     cartPayment = "Tunai";
+    cartCash = "";
     productFilter = "";
     // Kosongkan dulu input di DOM: renderPos() memanggil
     // syncCartDraftFromDom() yang membaca nilai DOM lama — tanpa ini
@@ -1133,9 +1197,18 @@ async function handleDocumentClick(event) {
     if (customerInput) customerInput.value = "";
     const paymentSelect = document.querySelector("#paymentMethod");
     if (paymentSelect) paymentSelect.value = "Tunai";
+    const cashInput = document.querySelector("#cashReceived");
+    if (cashInput) cashInput.value = "";
     if (await loadPosProducts()) renderPos();
     showToast("Keranjang dikosongkan.");
   }
+  if (action === "cash-quick") {
+    cartCash = String(actionElement.dataset.amount || "");
+    const cashInput = document.querySelector("#cashReceived");
+    if (cashInput) cashInput.value = cartCash;
+    updateCashChange();
+  }
+  if (action === "print-receipt") window.print();
   if (action === "checkout") await checkout();
   if (action === "pos-category") {
     posCategory = actionElement.dataset.category;
@@ -1176,6 +1249,10 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", (event) => {
+  if (event.target.id === "paymentMethod") {
+    syncCartDraftFromDom();
+    renderPos();
+  }
   if (event.target.id === "dashboardPeriod") {
     selectedPeriod = event.target.value;
     renderDashboard();
@@ -1198,6 +1275,12 @@ document.addEventListener("change", (event) => {
 
 document.addEventListener("input", (event) => {
   const { id, value, selectionStart, selectionEnd } = event.target;
+  if (id === "cashReceived") {
+    cartCash = value;
+    updateCashChange();
+    return;
+  }
+  if (id === "customerName") cartCustomer = value;
   if (id === "productSearch") {
     productFilter = value;
     debounce("productSearch", async () => {
@@ -1266,6 +1349,11 @@ window.addEventListener("resize", () => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && modalLayer.innerHTML) closeModal();
+  const row = event.target.closest ? event.target.closest('tr[data-action="transaction-detail"]') : null;
+  if (row && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    transactionDetail(row.dataset.id);
+  }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     document.querySelector("#globalSearch").focus();
@@ -1287,7 +1375,7 @@ initializeApp();
   var metaTheme = document.querySelector("meta[name=theme-color]");
   function syncMeta(theme) {
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "oled" ? "#000000" : theme === "dark" ? "#0f172a" : "#f6f7fb");
+      metaTheme.setAttribute("content", theme === "oled" ? "#000000" : theme === "dark" ? "#171310" : "#f8f4ec");
     }
   }
   function syncToggle(theme) {
