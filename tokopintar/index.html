@@ -3,313 +3,1548 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>TokoPintar — Aplikasi Kasir POS Modern</title>
-<meta name="description" content="TokoPintar adalah aplikasi kasir POS modern untuk mengelola produk, transaksi cepat, stok otomatis, dan laporan harian dalam satu dashboard." />
-<link rel="canonical" href="https://vikysimbohportofolio.my.id/" />
-
-<!-- Open Graph -->
+<!--
+  Brand saat ini: Kasirly (Find & Replace "Kasirly" / "KASIRLY" jika memilih nama lain)
+  Design System: 60-30-10 Warm Editorial (Alabaster, Espresso, Semantic Cobalt/Amber/Emerald/Terracotta)
+  Tipografi: Fraunces (Display) + Inter (UI) + IBM Plex Mono (Struk & Data Presisi)
+-->
+<title>Kasirly — Aplikasi Kasir POS Modern</title>
+<meta name="description" content="Kasirly adalah aplikasi kasir POS modern untuk mengelola produk, transaksi cepat, stok otomatis, dan laporan harian dalam satu dashboard." />
+<link rel="canonical" href="https://vikysimbohportofolio.my.id/tokopintar/" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b47c4'/%3E%3Cpath d='M9 6h14a1.5 1.5 0 0 1 1.5 1.5V26l-3-2-2.5 2-3-2-3 2-2.5-2-3 2V7.5A1.5 1.5 0 0 1 9 6Z' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12 12h8M12 16.5h5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://vikysimbohportofolio.my.id/" />
-<meta property="og:title" content="TokoPintar — Aplikasi Kasir POS Modern" />
-<meta property="og:description" content="Kelola produk, transaksi, pelanggan, dan laporan usaha dalam satu dashboard cepat dan mudah digunakan." />
-
+<meta property="og:url" content="https://vikysimbohportofolio.my.id/tokopintar/" />
+<meta property="og:title" content="Kasirly — Aplikasi Kasir POS Modern" />
+<meta property="og:description" content="Kelola produk, transaksi, stok otomatis, dan laporan usaha dalam satu dashboard yang rapi dan cepat digunakan." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..900&family=Manrope:wght@400..800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
-/* Tema OLED TokoPintar — hitam pekat (#000) + glow violet/cyan, kaca (glassmorphism). Hanya untuk landing page ini. */
+/* =========================================================
+   KASIRLY DESIGN TOKENS — 60-30-10 Semantic System
+   Satu sumber kebenaran, tanpa override berlapis.
+   ========================================================= */
 :root {
-  --bg: #000;
-  --surface: rgba(255, 255, 255, 0.06);
-  --surface-2: rgba(255, 255, 255, 0.09);
-  --line: rgba(255, 255, 255, 0.14);
-  --ink: #f8fafc;
-  --muted: #cbd5e1;
-  --violet: #a78bfa;
-  --cyan: #22d3ee;
-  --gradient: linear-gradient(135deg, #8b5cf6, #22d3ee);
-  --danger-bg: rgba(127, 29, 29, 0.55);
-  --danger-ink: #fecaca;
-  --danger-line: rgba(248, 113, 113, 0.45);
+  /* 60% Kanvas & Permukaan (hangat, ringan, modern) */
+  --bg-canvas: #f8f4ec;
+  --bg-sunken: #efe8da;
+  --bg-surface: #ffffff;
+  --bg-input: #fcfaf5;
+  --bg-dark: #2b1e14;
+  --border-subtle: #dfd5c3;
+  --border-strong: #967a4e; /* >= 3.88:1 di atas input (WCAG 1.4.11) */
+
+  /* 30% Ink & Tipografi */
+  --text-primary: #1f1914;
+  --text-secondary: #52473b;
+  --text-muted: #665848;
+  --text-placeholder: #7a6a55;
+  --text-on-dark: #fdf8f0;
+  --text-on-dark-muted: #dfd3c3;
+
+  /* 10% Aksen Semantik (disiplin fungsi) */
+  --accent: #1b47c4;         /* Brand, CTA primer, link, fokus, aktif */
+  --accent-hover: #1539a3;
+  --accent-soft: #edf2fe;
+  --accent-bar-muted: #c7d6fa;
+  --accent-ink: #ffffff;
+
+  --warn: #9a4a06;           /* Khusus peringatan / stok menipis */
+  --warn-fill: #d97706;
+  --warn-bright: #f2b866;
+  --warn-cta: #e8a23d;
+  --warn-cta-ink: #231507;
+  --warn-soft: #fef3c7;
+
+  --danger: #9e2d1a;         /* Khusus error / validasi gagal */
+  --danger-soft: #fdebe7;
+  --danger-line: #eabdb3;
+
+  --success: #0a6248;        /* Khusus laporan positif / pertumbuhan */
+  --success-fill: #0d7a5a;
+  --success-bar-muted: #c5e3d7;
+  --success-soft: #e6f4ee;
+
+  /* Bentuk & Elevasi */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --shadow-card: 0 1px 3px rgba(31, 25, 20, 0.05), 0 8px 24px rgba(31, 25, 20, 0.04);
+  --shadow-pop: 0 18px 44px rgba(31, 25, 20, 0.14);
+  --shadow-modal: 0 24px 64px rgba(31, 25, 20, 0.28);
+
+  /* Font */
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
-* { box-sizing: border-box; }
+
+/* =========================================================
+   BASE & TYPOGRAPHY
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: Manrope, "DM Sans", system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
   min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(640px 420px at 12% -4%, rgba(139, 92, 246, 0.38), transparent 62%),
-    radial-gradient(720px 460px at 88% 6%, rgba(34, 211, 238, 0.30), transparent 62%),
-    radial-gradient(560px 520px at 50% 112%, rgba(139, 92, 246, 0.20), transparent 62%);
+body.modal-open { overflow: hidden; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+section[id], div[id] { scroll-margin-top: 84px; }
+
+a { color: var(--accent); }
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 5px;
 }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-.top {
-  position: static;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 2000;
+  background: var(--bg-dark);
+  color: var(--text-on-dark);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
 }
-.top-inner { display: flex; align-items: center; gap: 24px; padding: 10px 0; }
-.brand { font-family: "DM Sans", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #fff; white-space: nowrap; }
-.brand span { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
-/* Kartu login ringkas di sudut kanan atas header — glassmorphism */
-.login-card {
-  margin-left: auto;
-  width: min(320px, 100%);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  padding: 12px 14px 10px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 42px rgba(139, 92, 246, 0.16);
-  backdrop-filter: blur(16px);
+.skip-link:focus { top: 16px; }
+
+.serif,
+.brand-name,
+.hero h1,
+.section-head h2,
+.pillar h3,
+.cta-band h2,
+.modal-card h2,
+.stat strong,
+.stage h3 {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
 }
-.login-card h2 { margin: 0 0 2px; font-size: 16px; font-family: "DM Sans", sans-serif; }
-#loginForm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
-.login-field { margin-top: 8px; }
-.login-field label { display: block; font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
-.login-field input {
-  width: 100%;
-  /* Perbaikan bug sintaks: menambahkan properti padding yang hilang */
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.45);
-  color: var(--ink);
-  font-size: 13px;
-  outline: none;
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+em { font-style: italic; font-weight: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
-.login-field input::placeholder { color: #64748b; }
-.login-field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25); }
-.login-submit { grid-column: 1 / -1; margin-top: 10px; width: 100%; padding: 8px 10px; font-size: 13px; }
-.login-error {
-  display: none;
-  margin: 10px 0 0;
-  padding: 9px 12px;
-  border-radius: 8px;
-  background: var(--danger-bg);
-  color: var(--danger-ink);
-  border: 1px solid var(--danger-line);
-  font-size: 13px;
-}
-.login-help { margin: 10px 0 0; font-size: 12px; color: #94a3b8; }
-.login-help a { color: var(--cyan); }
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
-  border-radius: 12px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 999px;
   text-decoration: none;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: 15px;
-  background: var(--gradient);
-  color: #fff;
-  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(139, 92, 246, 0.45);
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 80ms ease-out;
 }
+.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.btn-ghost { background: rgba(255, 255, 255, 0.07); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
-.hero { padding: 64px 0 52px; }
-.hero-grid { max-width: 760px; margin: 0 auto; text-align: center; }
-.hero h1 { font-size: 52px; line-height: 1.05; margin: 0 0 18px; font-family: "DM Sans", sans-serif; letter-spacing: -0.03em; }
-.hero h1 span { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero p { color: var(--muted); font-size: 18px; line-height: 1.7; margin: 0 auto 26px; max-width: 640px; }
-.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.hero-points { margin: 28px 0 0; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; list-style: none; padding: 0; }
-.hero-points li { border: 1px solid var(--line); background: var(--surface); color: #e2e8f0; padding: 9px 13px; border-radius: 999px; font-size: 13px; }
-.section { padding: 28px 0 64px; }
-.section h2 { font-family: "DM Sans", sans-serif; font-size: 30px; margin: 0 0 8px; }
-.section .sub { color: var(--muted); margin: 0 0 24px; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.card { border: 1px solid rgba(255, 255, 255, 0.10); background: var(--surface); border-radius: 16px; padding: 20px; }
-.card h3 { margin: 0 0 8px; font-size: 18px; }
-.card p { margin: 0; color: var(--muted); line-height: 1.6; }
-.tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #67e8f9; background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.30); padding: 5px 9px; border-radius: 999px; margin-bottom: 12px; }
-.cta-band { border-radius: 20px; padding: 32px; background: linear-gradient(135deg, #7c3aed, #0891b2); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 18px 48px rgba(124, 58, 237, 0.35); }
-.cta-band h2 { margin: 0 0 6px; font-size: 26px; font-family: "DM Sans", sans-serif; }
-.cta-band p { margin: 0; opacity: 0.92; }
-.cta-band .btn { background: #fff; color: #4c1d95; box-shadow: none; }
-.footer { padding: 28px 0 40px; border-top: 1px solid var(--line); color: #94a3b8; font-size: 14px; }
-.footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.footer a { color: var(--cyan); text-decoration: none; }
-.wa-footer { margin: 0; }
-.wa-footer a { color: var(--cyan); text-decoration: none; border: 1px solid rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.12); padding: 6px 12px; border-radius: 999px; box-shadow: 0 0 18px rgba(34, 211, 238, 0.18); }
-.wa-footer a:hover { color: #fff; border-color: var(--cyan); }
-.wa-help:hover { text-decoration: underline; }
-/* Widget chat Asisten TokoPintar — bubble mengambang pojok kanan bawah */
-.chat-fab { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer; background: var(--gradient); color: #fff; font-size: 26px; box-shadow: 0 10px 26px rgba(139, 92, 246, 0.55), 0 0 24px rgba(34, 211, 238, 0.25); display: flex; align-items: center; justify-content: center; }
-.chat-fab:hover { filter: brightness(1.08); }
-.chat-panel { position: fixed; right: 20px; bottom: 88px; z-index: 1000; width: min(360px, calc(100vw - 32px)); height: min(520px, calc(100dvh - 120px)); display: flex; flex-direction: column; background: rgba(10, 10, 15, 0.92); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 42px rgba(139, 92, 246, 0.18); backdrop-filter: blur(16px); overflow: hidden; }
+.btn--sm { min-height: 40px; padding: 8px 18px; font-size: 14px; }
+.btn--ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.btn--ghost:hover { background: var(--bg-sunken); border-color: var(--text-primary); }
+
+/* =========================================================
+   STICKY HEADER & MOBILE NAV
+   ========================================================= */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: color-mix(in srgb, var(--bg-canvas) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  flex-shrink: 0;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-name {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.brand-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-left: 4px;
+}
+.nav-desktop {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.nav-desktop a.nav-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition: color 140ms ease-out;
+}
+.nav-desktop a.nav-link:hover { color: var(--text-primary); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.nav-toggle:hover { background: var(--bg-sunken); }
+
+.mobile-menu {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  padding: 16px 20px 20px;
+}
+.mobile-menu[hidden] { display: none; }
+.mobile-menu nav { display: grid; gap: 4px; margin-bottom: 14px; }
+.mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+}
+.mobile-menu a:hover { background: var(--bg-sunken); }
+.mobile-menu .btn { width: 100%; }
+
+/* =========================================================
+   HERO SECTION (ABOVE THE FOLD)
+   ========================================================= */
+.hero {
+  padding-top: clamp(48px, 7vw, 88px);
+  padding-bottom: clamp(48px, 6vw, 72px);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+}
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.hero h1 {
+  font-size: clamp(40px, 6.2vw, 74px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0 0 24px;
+  max-width: 17ch;
+}
+.hero h1 em { color: var(--accent); }
+.hero-lede {
+  color: var(--text-secondary);
+  font-size: clamp(16.5px, 1.8vw, 19px);
+  line-height: 1.7;
+  margin: 0 0 32px;
+  max-width: 60ch;
+}
+.hero-cta {
+  display: flex;
+  align-items: center;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 56px;
+}
+.hero-link {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--border-strong);
+  padding-bottom: 2px;
+  transition: color 140ms ease-out, border-color 140ms ease-out;
+}
+.hero-link:hover { color: var(--accent); border-color: var(--accent); }
+
+/* POS Mockup */
+.pos-figure { margin: 0; }
+.pos-frame {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.pos-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-sunken);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.pos-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  opacity: 0.45;
+}
+.pos-dot.on { background: var(--accent); opacity: 1; }
+.pos-body { display: grid; grid-template-columns: 1.6fr 1fr; }
+.pos-products {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-content: start;
+}
+.pos-tile {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--bg-surface);
+}
+.pos-tile .tile-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.pos-tile.is-low .tile-icon { background: var(--warn-soft); color: var(--warn); }
+.pos-tile b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.pos-tile span.tile-meta { font-size: 12.5px; color: var(--text-secondary); }
+.pos-tile .low-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.pos-chart {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 68px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.pos-chart i {
+  flex: 1;
+  display: block;
+  background: var(--accent-bar-muted);
+  border-radius: 4px 4px 0 0;
+}
+.pos-chart i.hot { background: var(--accent); }
+
+.pos-cart {
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.pos-cart-title {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pos-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border-subtle);
+  color: var(--text-secondary);
+}
+.pos-line b { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.pos-total {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pos-total strong { font-size: 22px; color: var(--accent); font-weight: 600; }
+.pos-pay {
+  margin-top: 14px;
+  text-align: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 999px;
+}
+.pos-caption { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+
+/* =========================================================
+   STATS STRIP (Warm Sunken Tone — cohesive with canvas)
+   ========================================================= */
+.stats {
+  background: var(--bg-sunken);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 52px 0;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+.stat strong {
+  display: block;
+  font-size: clamp(36px, 4.4vw, 54px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+.stat strong::after {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-top: 12px;
+}
+.stat span {
+  display: block;
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 30ch;
+}
+.stats-note {
+  margin: 32px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   SECTIONS & THREE PILLARS
+   ========================================================= */
+.section { padding-top: clamp(68px, 8vw, 100px); }
+.section-head { max-width: 720px; margin-bottom: 52px; }
+.section-head .eyebrow { margin-bottom: 18px; }
+.section-head h2 {
+  font-size: clamp(32px, 4.2vw, 48px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 18px;
+}
+.section-head h2 em { color: var(--accent); }
+.section-head p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 60ch;
+}
+
+.pillar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+  padding: 52px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.pillar:first-of-type { border-top: none; padding-top: 0; }
+.pillar.flip .pillar-visual { order: 2; }
+.pillar-tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+.pillar--warn .pillar-tag, .pillar--warn h3 em { color: var(--warn); }
+.pillar--success .pillar-tag, .pillar--success h3 em { color: var(--success); }
+.pillar h3 {
+  font-size: clamp(27px, 3.2vw, 36px);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px;
+}
+.pillar h3 em { color: var(--accent); }
+.pillar p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 16.5px;
+  line-height: 1.7;
+  max-width: 52ch;
+}
+figure.pillar-visual {
+  margin: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+.pillar-visual figcaption {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Receipt card */
+.receipt {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 22px 24px;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.receipt-brand {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.14em;
+  color: var(--text-primary);
+}
+.receipt-sub {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+.receipt dl { margin: 0; }
+.receipt dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  padding: 7px 0;
+  color: var(--text-secondary);
+}
+.receipt dd { margin: 0; font-weight: 500; color: var(--text-primary); white-space: nowrap; }
+.receipt .receipt-total {
+  border-top: 1px dashed var(--border-strong);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.receipt .receipt-total dd { color: var(--accent); font-size: 16px; font-weight: 600; }
+
+/* Stock rows with per-item progress bars */
+.stock-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.stock-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14px;
+}
+.stock-name { color: var(--text-primary); font-weight: 500; }
+.stock-qty { color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.stock-qty.is-low { color: var(--warn); font-weight: 600; }
+.stock-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-sunken);
+  margin-top: 8px;
+  overflow: hidden;
+}
+.stock-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.stock-bar i.is-low { background: var(--warn-fill); }
+
+/* Report card (single-family Emerald) */
+.report-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 112px;
+  margin-bottom: 8px;
+}
+.report-chart i {
+  flex: 1;
+  display: block;
+  background: var(--success-bar-muted);
+  border-radius: 5px 5px 0 0;
+}
+.report-chart i.hot { background: var(--success-fill); }
+.report-days {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.report-days span { flex: 1; text-align: center; }
+.report-rows { margin: 0; }
+.report-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 14px;
+}
+.report-rows dt { color: var(--text-secondary); }
+.report-rows dd { margin: 0; font-weight: 600; color: var(--text-primary); }
+.report-rows dd.is-warn { color: var(--warn); }
+
+/* =========================================================
+   FEATURES CARD (Fixed outer wrap vs inner card padding)
+   ========================================================= */
+.feature-card {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: clamp(32px, 5vw, 72px) clamp(24px, 4.5vw, 60px);
+}
+.role-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.role-list li {
+  display: grid;
+  grid-template-columns: 64px 280px 1fr;
+  gap: 28px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: baseline;
+}
+.role-list .no {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.role-list h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.role-list p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 60ch;
+}
+
+/* =========================================================
+   TIMELINE (Robust rail column — never drifts!)
+   ========================================================= */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.stage {
+  display: grid;
+  grid-template-columns: 168px 28px 1fr;
+  gap: 0 24px;
+  align-items: stretch;
+}
+.stage-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  padding-top: 5px;
+  text-align: right;
+}
+.stage-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stage-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-canvas);
+  border: 2.5px solid var(--accent);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+.stage.is-current .stage-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.stage-line {
+  width: 1.5px;
+  flex: 1;
+  min-height: 32px;
+  background: var(--border-subtle);
+  margin-top: 6px;
+}
+.stage:last-child .stage-line { display: none; }
+.stage-content { padding-bottom: 44px; }
+.stage:last-child .stage-content { padding-bottom: 0; }
+.stage h3 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.stage p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 60ch;
+}
+
+/* =========================================================
+   CTA BAND (Espresso dark + high-contrast amber button)
+   ========================================================= */
+.cta-band {
+  margin-top: clamp(64px, 8vw, 96px);
+  border-radius: var(--radius-xl);
+  padding: clamp(36px, 5vw, 56px);
+  background: var(--bg-dark);
+  color: var(--text-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+.cta-band h2 {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.cta-band h2 em { color: var(--warn-bright); }
+.cta-band p {
+  margin: 0;
+  color: var(--text-on-dark-muted);
+  line-height: 1.65;
+  max-width: 52ch;
+}
+.cta-band .btn {
+  background: var(--warn-cta);
+  border-color: var(--warn-cta);
+  color: var(--warn-cta-ink);
+  white-space: nowrap;
+}
+.cta-band .btn:hover {
+  background: var(--warn-bright);
+  border-color: var(--warn-bright);
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.footer {
+  margin-top: 72px;
+  padding: 32px 0 108px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.footer nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+.footer nav a:hover { color: var(--accent); text-decoration: underline; }
+
+/* =========================================================
+   LOGIN MODAL (Clean, accessible, keeps Hero unobstructed)
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(31, 25, 20, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-card {
+  position: relative;
+  width: min(460px, 100%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: clamp(28px, 5vw, 40px);
+  box-shadow: var(--shadow-modal);
+}
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.modal-close:hover { background: var(--bg-sunken); color: var(--text-primary); }
+.modal-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.modal-card h2 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding-right: 36px;
+}
+.login-sub {
+  margin: 0 0 24px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.demo-note {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.demo-note a { font-weight: 600; text-decoration: underline; }
+.login-error {
+  display: none;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-line);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+#loginForm { display: grid; gap: 18px; }
+.login-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 7px;
+}
+.login-field input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 15px;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.login-field input::placeholder { color: var(--text-placeholder); }
+.login-field input:hover { border-color: var(--text-primary); }
+.login-field input:focus {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+  outline: none;
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { padding-right: 52px; }
+.toggle-pw {
+  position: absolute;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.toggle-pw:hover { background: var(--bg-sunken); color: var(--text-primary); }
+.login-row-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+.login-row-meta a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.login-row-meta a:hover { color: var(--accent); text-decoration: underline; }
+.login-submit { width: 100%; min-height: 50px; border-radius: 12px; font-size: 15.5px; }
+.login-help {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.login-help a { font-weight: 600; text-decoration: none; }
+.login-help a:hover { text-decoration: underline; }
+
+/* =========================================================
+   CHAT WIDGET
+   ========================================================= */
+.chat-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease-out, transform 80ms ease-out;
+}
+.chat-fab:hover { background: var(--accent-hover); }
+.chat-fab:active { transform: scale(0.96); }
+.chat-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 88px;
+  z-index: 1000;
+  width: min(368px, calc(100vw - 32px));
+  height: min(520px, calc(100dvh - 116px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
 .chat-panel[hidden] { display: none; }
-.chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(34, 211, 238, 0.22)); border-bottom: 1px solid var(--line); }
-.chat-header strong { display: block; font-size: 15px; font-family: "DM Sans", sans-serif; }
-.chat-header span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-.chat-close { background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
-.chat-close:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-.chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.chat-msg { max-width: 85%; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-line; word-break: break-word; }
-.chat-msg a { color: var(--cyan); }
-.chat-msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-.chat-msg.user { align-self: flex-end; background: linear-gradient(135deg, #7c3aed, #0891b2); color: #fff; border-bottom-right-radius: 4px; }
-.chat-msg.typing { color: var(--muted); font-style: italic; }
-.chat-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px 10px; }
-.chat-chips button { border: 1px solid rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.12); color: #ddd6fe; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
-.chat-chips button:hover { border-color: var(--cyan); color: #fff; }
-.chat-input-row { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
-.chat-input-row input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.45); color: var(--ink); font-size: 14px; outline: none; }
-.chat-input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25); }
-.chat-input-row button { width: 42px; border: none; border-radius: 10px; background: var(--gradient); color: #fff; font-size: 16px; cursor: pointer; }
-.chat-input-row button:disabled { opacity: 0.6; cursor: wait; }
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.chat-header strong { display: block; font-size: 14.5px; font-weight: 700; }
+.chat-header span { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.chat-close {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+}
+.chat-close:hover { color: var(--text-primary); background: var(--border-subtle); }
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-msg {
+  max-width: 86%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: break-word;
+}
+.chat-msg.bot {
+  align-self: flex-start;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-bottom-left-radius: 4px;
+}
+.chat-msg.user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-bottom-right-radius: 4px;
+}
+.chat-msg.user a { color: #ffffff; text-decoration: underline; }
+.chat-msg.typing { color: var(--text-muted); font-style: italic; }
+.chat-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 14px 10px;
+}
+.chat-chips button {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.chat-chips button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+.chat-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+.chat-input-row input::placeholder { color: var(--text-placeholder); }
+.chat-input-row input:focus {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.chat-input-row button {
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.chat-input-row button:hover { background: var(--accent-hover); }
+.chat-input-row button:disabled { opacity: 0.55; cursor: wait; }
+
+/* =========================================================
+   RESPONSIVE & REDUCED MOTION
+   ========================================================= */
+@media (max-width: 860px) {
+  .pillar { grid-template-columns: 1fr; gap: 32px; padding: 44px 0; }
+  .pillar.flip .pillar-visual { order: 0; }
+  .role-list li { grid-template-columns: 44px 1fr; gap: 6px 16px; }
+  .role-list p { grid-column: 2; }
+  .stage { grid-template-columns: 24px 1fr; gap: 0 16px; }
+  .stage-label { grid-column: 2; text-align: left; padding: 0 0 4px; order: 1; }
+  .stage-rail { grid-column: 1; grid-row: 1 / span 2; }
+  .stage-content { grid-column: 2; order: 2; padding-bottom: 36px; }
+}
 @media (max-width: 760px) {
+  .wrap { padding: 0 20px; }
+  .nav-desktop { display: none; }
+  .nav-toggle { display: inline-flex; }
+  .brand-badge { display: none; }
+  .hero-cta { margin-bottom: 40px; }
+  .pos-body { grid-template-columns: 1fr; }
+  .pos-cart { border-left: none; border-top: 1px solid var(--border-subtle); }
+  .pos-products, .pos-cart { padding: 16px; }
+  .pos-chart { display: none; }
+  .stats-grid { grid-template-columns: 1fr; gap: 28px; }
+  .cta-band { flex-direction: column; align-items: flex-start; }
+  figure.pillar-visual { padding: 20px; }
+  .receipt { padding: 18px; }
   .chat-panel { right: 16px; bottom: 84px; }
   .chat-fab { right: 16px; bottom: 16px; }
-  .top { position: static; }
-  .top-inner { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px 0; }
-  .login-card { width: 100%; }
-  #loginForm { grid-template-columns: 1fr; }
-  .hero { padding: 40px 0 36px; }
-  .hero h1 { font-size: 38px; }
-  .grid { grid-template-columns: 1fr; }
-  .cta-band { flex-direction: column; align-items: flex-start; }
+  .chat-chips button { min-height: 44px; }
 }
+@media (max-width: 480px) {
+  .pos-products { grid-template-columns: 1fr; }
+  .role-list li { grid-template-columns: 1fr; gap: 4px; }
+  .role-list p { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .chat-fab, .login-field input { transition: none; }
+  .btn:active, .chat-fab:active { transform: none; }
+}
+
+/* Login split panel (dari login-v2) terintegrasi di landing */
+.login-section { padding: 24px 24px 72px; scroll-margin-top: 96px; }
+.login-shell { display:grid; grid-template-columns:1.05fr 1fr; border:1px solid var(--border-subtle); border-radius:var(--radius-xl); overflow:hidden; background:var(--bg-surface); box-shadow:var(--shadow-pop); }
+.login-visual { background:var(--bg-dark); color:var(--text-on-dark); padding:48px; display:flex; flex-direction:column; }
+.visual-eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--warn-bright); margin:0 0 20px; }
+.visual-eyebrow::before { content:""; width:28px; height:2px; background:var(--warn-bright); }
+.visual-title { font-family:var(--font-serif); font-size:clamp(30px,3.4vw,42px); line-height:1.14; font-weight:600; letter-spacing:-.02em; margin:0 0 16px; max-width:16ch; }
+.visual-title em { color:var(--warn-bright); }
+.visual-sub { margin:0 0 36px; color:var(--text-on-dark-muted); font-size:15.5px; line-height:1.65; max-width:40ch; }
+.login-receipt { margin-top:auto; background:var(--bg-input); color:var(--text-primary); border-radius:16px; padding:20px 24px; max-width:380px; }
+.login-receipt dl { margin:14px 0 0; }
+.login-receipt dl div { display:flex; justify-content:space-between; gap:16px; padding:5px 0; font-size:13px; }
+.login-receipt dt { margin:0; } .login-receipt dd { margin:0; font-weight:600; }
+.login-receipt .receipt-total { border-top:1px dashed var(--border-strong); margin-top:8px; padding-top:12px; font-weight:700; }
+.login-card { padding:48px; display:flex; flex-direction:column; justify-content:center; }
+.login-card h2 { font-family:var(--font-serif); margin:0 0 8px; font-size:clamp(28px,2.8vw,34px); line-height:1.15; font-weight:600; letter-spacing:-.02em; }
+.login-submit { width:100%; }
+@media (max-width:820px){ .login-shell{grid-template-columns:1fr} .login-visual{padding:32px 24px} .visual-sub{margin-bottom:0} .login-receipt{display:none} .login-card{padding:32px 24px} }
+@media (max-width:760px){ .nav-desktop{display:flex !important; gap:14px} .nav-desktop .nav-link{display:none} .login-section{padding:8px 20px 56px} }
 </style>
 </head>
-<body>
-<header class="top">
-  <div class="wrap top-inner">
-    <div class="brand">Toko<span>Pintar</span></div>
-    <div class="login-card" id="masuk">
-      <h2>Masuk</h2>
-      <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
-      <form id="loginForm">
-        <div class="login-field">
-          <label for="username">Nama pengguna</label>
-          <input id="username" name="username" type="text" placeholder="contoh: Admin" autocomplete="username" required />
-        </div>
-        <div class="login-field">
-          <label for="password">Kata sandi</label>
-          <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
-        </div>
-        <button class="btn login-submit" id="loginButton" type="submit">Masuk</button>
-      </form>
-      <p class="login-help"><a id="backendLoginLink" href="/login" target="_blank" rel="noopener noreferrer">Buat baru</a></p>
-      <p class="login-help"><a class="wa-help" data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar" target="_blank" rel="noopener noreferrer">Butuh bantuan?</a></p>
-    </div>
+<body id="top">
+<a class="skip-link" href="#konten">Langsung ke konten utama</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Kasirly — Kembali ke atas">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h12a1.5 1.5 0 0 1 1.5 1.5V21l-3-2-2.25 2L12 19l-2.25 2L7.5 19l-3 2V4.5A1.5 1.5 0 0 1 6 3Z"/>
+          <path d="M8.5 8.5h7"/>
+          <path d="M8.5 12.5h4.5"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Kasirly</span>
+        <span class="brand-sub">Aplikasi kasir POS</span>
+      </span>
+      <span class="brand-badge">Demo</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Navigasi utama">
+      <a class="nav-link" href="#pilar">Pilar</a>
+      <a class="nav-link" href="#fitur">Fitur</a>
+      <a class="nav-link" href="#tahapan">Tahapan</a>
+      <a class="btn btn--sm" href="#masuk">Masuk</a>
+    </nav>
+
   </div>
+
 </header>
 
-<main>
-<section class="wrap hero">
-  <div class="hero-grid">
-    <div>
-      <h1>Kasir Toko Pintar untuk Usaha yang <span>Tumbuh Cepat</span></h1>
-      <p>TokoPintar adalah aplikasi kasir POS modern: kelola produk, transaksi, pelanggan, dan laporan dalam satu dashboard yang cepat dan mudah digunakan.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#masuk">Masuk Sekarang</a>
-        <a class="btn btn-ghost" href="#fitur">Lihat Fitur</a>
+<main id="konten">
+  <section class="wrap hero">
+    <p class="eyebrow">Aplikasi kasir modern · Demo portofolio</p>
+    <h1>Kasir yang rapi, <em>untuk usaha yang tumbuh.</em></h1>
+    <p class="hero-lede">Setiap toko punya ritmenya sendiri: pelanggan datang, barang berpindah tangan, stok berkurang, dan di akhir hari pemilik ingin tahu apa yang sebenarnya terjadi. Kasirly mencatat semuanya dalam satu dashboard — transaksi, stok, dan laporan — supaya kasir fokus melayani, bukan mencatat ulang.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#masuk">Masuk ke Kasirly</a>
+      <a class="hero-link" href="#pilar">Lihat tiga pilarnya</a>
+    </div>
+
+    <figure class="pos-figure" role="img" aria-label="Contoh tampilan layar POS Kasirly: daftar produk Kopi Arabika 200 g, Roti tawar gandum, Keripik singkong, dan Es teh melati di kiri, keranjang berisi tiga item dengan total Rp84.000 di kanan">
+      <div class="pos-frame" aria-hidden="true">
+        <div class="pos-bar">
+          <span class="pos-dot on"></span>
+          <span class="pos-dot"></span>
+          <span class="pos-dot"></span>
+          <span style="margin-left:6px">Kasirly · Transaksi baru</span>
+        </div>
+        <div class="pos-body">
+          <div class="pos-products">
+            <div class="pos-tile">
+              <span class="tile-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 5.5c0-1 .8-1.2.8-2.2M11 5.5c0-1 .8-1.2.8-2.2"/></svg>
+              </span>
+              <b>Kopi Arabika 200 g</b>
+              <span class="tile-meta mono">Rp42.000 · stok 48</span>
+            </div>
+            <div class="pos-tile is-low">
+              <span class="tile-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 2-7.5A6 6 0 0 1 12 4a6 6 0 0 1 6-1.5A4 4 0 0 1 20 10c0 1.7-1 2.6-2 3.4V19H6v-5.6C5 12.6 4 11.7 4 10Z"/><path d="m9 9 1.5 2M13.5 9 15 11"/></svg>
+              </span>
+              <b>Roti tawar gandum</b>
+              <span class="tile-meta mono">Rp18.000 · stok 6</span><span class="low-pill">Menipis</span>
+            </div>
+            <div class="pos-tile">
+              <span class="tile-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.2 18H7.2L6 3Z"/><path d="M6.8 9h10.4M8 15h8"/></svg>
+              </span>
+              <b>Keripik singkong</b>
+              <span class="tile-meta mono">Rp12.000 · stok 120</span>
+            </div>
+            <div class="pos-tile">
+              <span class="tile-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.6 18H7.6L6 3Z"/><path d="M6.7 9h10.6"/><path d="m14 3 2-2"/></svg>
+              </span>
+              <b>Es teh melati</b>
+              <span class="tile-meta mono">Rp8.000 · stok 35</span>
+            </div>
+            <div class="pos-chart">
+              <i style="height:36%"></i>
+              <i style="height:50%"></i>
+              <i style="height:42%"></i>
+              <i style="height:64%"></i>
+              <i style="height:58%"></i>
+              <i class="hot" style="height:94%"></i>
+              <i style="height:72%"></i>
+            </div>
+          </div>
+
+          <div class="pos-cart">
+            <p class="pos-cart-title">Keranjang belanja</p>
+            <div class="pos-line"><span>Kopi Arabika 200 g ×1</span><b class="mono">Rp42.000</b></div>
+            <div class="pos-line"><span>Roti tawar gandum ×1</span><b class="mono">Rp18.000</b></div>
+            <div class="pos-line"><span>Keripik singkong ×2</span><b class="mono">Rp24.000</b></div>
+            <div class="pos-total"><span>Total</span><strong class="mono">Rp84.000</strong></div>
+            <div class="pos-pay">Bayar</div>
+          </div>
+        </div>
       </div>
-      <ul class="hero-points">
-        <li>✓ Transaksi cepat</li>
-        <li>✓ Stok terpantau</li>
-        <li>✓ Laporan otomatis</li>
-      </ul>
+      <figcaption class="pos-caption">Contoh tampilan kasir — katalog produk dan keranjang belanja dalam satu layar.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap login-section" id="masuk" aria-labelledby="loginTitle">
+    <div class="login-shell">
+      <aside class="login-visual" aria-label="Ilustrasi halaman masuk Kasirly">
+        <p class="visual-eyebrow">Dashboard Kasirly</p>
+        <p class="visual-title">Hari yang rapi dimulai dari kasir yang <em>siap.</em></p>
+        <p class="visual-sub">Masuk untuk membuka layar transaksi, memantau stok otomatis, dan membaca laporan harian toko dalam satu dashboard.</p>
+        <div class="login-receipt" role="img" aria-label="Contoh struk transaksi Kasirly: Kopi Arabika 200 g Rp42.000, Roti tawar gandum Rp18.000, Keripik singkong 2 buah Rp24.000, total Rp84.000">
+          <p class="receipt-brand">KASIRLY</p>
+          <p class="receipt-sub">Contoh struk transaksi</p>
+          <dl class="mono" aria-hidden="true">
+            <div><dt>Kopi Arabika 200 g ×1</dt><dd>Rp42.000</dd></div>
+            <div><dt>Roti tawar gandum ×1</dt><dd>Rp18.000</dd></div>
+            <div><dt>Keripik singkong ×2</dt><dd>Rp24.000</dd></div>
+            <div class="receipt-total"><dt>Total</dt><dd>Rp84.000</dd></div>
+          </dl>
+        </div>
+      </aside>
+      <div class="login-card">
+        <h2 id="loginTitle">Masuk ke toko Anda</h2>
+        <p class="login-sub">Gunakan akun kasir atau pemilik yang sudah terdaftar.</p>
+        <p class="demo-note">Ingin mencoba demo portofolio? Minta akses akun uji coba melalui <a data-wa-demo href="https://wa.me/6281358785835?text=Halo%2C%20saya%20ingin%20mencoba%20akun%20demo%20Kasirly" target="_blank" rel="noopener noreferrer">WhatsApp pemilik</a>.</p>
+        <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+        <form id="loginForm">
+          <div class="login-field">
+            <label for="username">Nama pengguna</label>
+            <input id="username" name="username" type="text" placeholder="contoh: Admin" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          </div>
+          <div class="login-field">
+            <label for="password">Kata sandi</label>
+            <input id="password" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required />
+          </div>
+          <div class="login-row-meta">
+            <a data-wa-reset href="https://wa.me/6281358785835?text=Halo%2C%20saya%20lupa%20kata%20sandi%20akun%20Kasirly" target="_blank" rel="noopener noreferrer">Lupa kata sandi?</a>
+          </div>
+          <button class="btn login-submit" id="loginButton" type="submit">Masuk</button>
+        </form>
+        <p class="login-help">
+          <a id="backendLoginLink" href="/login">Buat akun baru</a>
+          <a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20Kasirly" target="_blank" rel="noopener noreferrer">Butuh bantuan?</a>
+        </p>
+      </div>
     </div>
-  </div>
-</section>
-<section class="wrap section" id="produk">
-  <h2>Kelola Produk Lebih Rapi</h2>
-  <p class="sub">Atur katalog, harga, dan kategori dalam satu tempat.</p>
-  <div class="grid">
-    <div class="card">
-      <div class="tag">Produk</div>
-      <h3>Stok Selalu Akurat</h3>
-      <p>Stok berkurang otomatis setiap transaksi, jadi Anda tahu kapan harus restock.</p>
+  </section>
+
+  <section class="stats" aria-label="Angka kunci demo Kasirly">
+    <div class="wrap">
+      <div class="stats-grid">
+        <div class="stat"><strong class="num">1.000</strong><span>produk contoh di katalog demo, siap dicoba langsung oleh kasir</span></div>
+        <div class="stat"><strong class="num">1.000.000</strong><span>transaksi contoh di database demo untuk menguji performa laporan</span></div>
+        <div class="stat"><strong class="num">3</strong><span>proyek dalam portofolio pengembang, termasuk Kasirly ini</span></div>
+      </div>
+      <p class="stats-note">Angka di atas merupakan data simulasi demo dan portofolio, bukan klaim jumlah pengguna operasional.</p>
     </div>
-    <div class="card">
-      <div class="tag">Produk</div>
-      <h3>Kategori &amp; Harga Fleksibel</h3>
-      <p>Kelompokkan produk berdasarkan kategori dan atur harga dengan mudah.</p>
+  </section>
+
+  <section class="wrap section" id="pilar">
+    <div class="section-head">
+      <p class="eyebrow">Tiga pilar</p>
+      <h2>Sistem yang sederhana. <em>Lebih banyak waktu untuk pelanggan.</em></h2>
+      <p>Toko yang baik tidak bergantung pada ingatan kasir atau buku catatan di bawah meja. Ia bergantung pada alur yang jelas, angka yang akurat, dan tim yang bisa fokus melayani pelanggan.</p>
     </div>
-    <div class="card">
-      <div class="tag">Produk</div>
-      <h3>Produk Terlaris</h3>
-      <p>Lihat produk yang paling laku dan fokuskan promosi pada produk tersebut.</p>
+
+    <article class="pillar">
+      <figure class="pillar-visual" role="img" aria-label="Contoh struk belanja Kasirly: Kopi Arabika 200 g Rp42.000, Roti tawar gandum Rp18.000, Keripik singkong 2 buah Rp24.000, total Rp84.000, dibayar tunai Rp100.000, kembali Rp16.000">
+        <div class="receipt" aria-hidden="true">
+          <p class="receipt-brand">KASIRLY</p>
+          <p class="receipt-sub">Struk contoh · kasir Admin</p>
+          <dl class="mono">
+            <div><dt>Kopi Arabika 200 g ×1</dt><dd>Rp42.000</dd></div>
+            <div><dt>Roti tawar gandum ×1</dt><dd>Rp18.000</dd></div>
+            <div><dt>Keripik singkong ×2</dt><dd>Rp24.000</dd></div>
+            <div class="receipt-total"><dt>Total</dt><dd>Rp84.000</dd></div>
+            <div><dt>Tunai</dt><dd>Rp100.000</dd></div>
+            <div><dt>Kembali</dt><dd>Rp16.000</dd></div>
+          </dl>
+        </div>
+        <figcaption>Contoh struk dari satu transaksi kasir — total dan kembalian dihitung otomatis.</figcaption>
+      </figure>
+      <div>
+        <p class="pillar-tag">Pilar pertama · Transaksi</p>
+        <h3>Antrean bergerak, <em>tanpa catatan ulang.</em></h3>
+        <p>Pilih produk, terima pembayaran, selesai. Setiap penjualan langsung tercatat rapi — item, jumlah, nominal, dan kembaliannya — sehingga tidak ada lagi rekap manual setelah toko tutup atau selisih yang membingungkan.</p>
+      </div>
+    </article>
+
+    <article class="pillar flip pillar--warn">
+      <figure class="pillar-visual" role="img" aria-label="Contoh daftar stok Kasirly dengan indikator batang: Kopi Arabika 200 g tersisa 48 pcs dari 60, Roti tawar gandum tersisa 6 pcs dari 50 ditandai menipis, Keripik singkong tersisa 120 pcs dari 150, Es teh melati tersisa 35 pcs dari 60">
+        <ul class="stock-list" aria-hidden="true">
+          <li>
+            <div class="stock-item-head"><span class="stock-name">Kopi Arabika 200 g</span><span class="stock-qty mono">48 / 60 pcs</span></div>
+            <div class="stock-bar"><i style="width:80%"></i></div>
+          </li>
+          <li>
+            <div class="stock-item-head"><span class="stock-name">Roti tawar gandum</span><span class="stock-qty is-low mono">6 / 50 pcs · Menipis</span></div>
+            <div class="stock-bar"><i class="is-low" style="width:12%"></i></div>
+          </li>
+          <li>
+            <div class="stock-item-head"><span class="stock-name">Keripik singkong</span><span class="stock-qty mono">120 / 150 pcs</span></div>
+            <div class="stock-bar"><i style="width:80%"></i></div>
+          </li>
+          <li>
+            <div class="stock-item-head"><span class="stock-name">Es teh melati</span><span class="stock-qty mono">35 / 60 pcs</span></div>
+            <div class="stock-bar"><i style="width:58%"></i></div>
+          </li>
+        </ul>
+        <figcaption>Contoh pemantauan stok — item di bawah batas minimum otomatis disorot amber.</figcaption>
+      </figure>
+      <div>
+        <p class="pillar-tag">Pilar kedua · Stok</p>
+        <h3>Angka di rak dan di sistem, <em>tetap sama.</em></h3>
+        <p>Stok berkurang otomatis setiap transaksi tanpa kasir perlu mengingat apa pun. Saat persediaan mendekati batas minimum, pemilik tahu lebih dulu — sebelum pelanggan mendapati rak kosong.</p>
+      </div>
+    </article>
+
+    <article class="pillar pillar--success">
+      <figure class="pillar-visual" role="img" aria-label="Contoh laporan harian Kasirly: grafik batang penjualan tujuh hari dengan puncak di hari Sabtu, penjualan hari ini Rp2.450.000, produk terlaris Kopi Arabika 200 g, dan 1 produk perlu restock">
+        <div class="report-chart" aria-hidden="true">
+          <i style="height:38%"></i>
+          <i style="height:52%"></i>
+          <i style="height:45%"></i>
+          <i style="height:64%"></i>
+          <i style="height:58%"></i>
+          <i class="hot" style="height:95%"></i>
+          <i style="height:72%"></i>
+        </div>
+        <div class="report-days" aria-hidden="true">
+          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+        </div>
+        <dl class="report-rows" aria-hidden="true">
+          <div><dt>Penjualan hari ini (contoh)</dt><dd class="mono">Rp2.450.000</dd></div>
+          <div><dt>Produk terlaris</dt><dd>Kopi Arabika 200 g</dd></div>
+          <div><dt>Stok perlu restock</dt><dd class="is-warn mono">1 produk</dd></div>
+        </dl>
+        <figcaption>Contoh ringkasan laporan — angka bersifat ilustratif.</figcaption>
+      </figure>
+      <div>
+        <p class="pillar-tag">Pilar ketiga · Laporan</p>
+        <h3>Hari ini terbaca, <em>tanpa menunggu malam.</em></h3>
+        <p>Omzet hari ini, produk terlaris, dan daftar restock tersusun otomatis dari transaksi yang sudah masuk. Pemilik membaca performa toko dari data nyata, bukan sekadar perkiraan.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="wrap section" id="fitur">
+    <div class="feature-card">
+      <div class="section-head">
+        <p class="eyebrow">Peran teknologi</p>
+        <h2>Satu sistem operasi toko, <em>yang saling terhubung.</em></h2>
+        <p>Dari meja kasir hingga ringkasan pemilik, setiap bagian membaca satu sumber data yang sama. Teknologi mengurangi kerja ulang — bukan menambah beban baru.</p>
+      </div>
+      <ol class="role-list">
+        <li><span class="no mono">01</span><h3>Melayani antrean lebih cepat</h3><p>Produk dipilih dari katalog dengan harga dan stok akurat sehingga transaksi selesai dalam hitungan detik.</p></li>
+        <li><span class="no mono">02</span><h3>Merawat katalog dari satu pintu</h3><p>Kategori dan harga diatur terpusat lalu langsung dipakai kasir tanpa mengganggu transaksi yang sedang berjalan.</p></li>
+        <li><span class="no mono">03</span><h3>Merencanakan restock tepat waktu</h3><p>Barang yang menipis terlihat sebelum benar-benar habis sehingga pengadaan bisa dijadwalkan lebih terukur.</p></li>
+        <li><span class="no mono">04</span><h3>Menghapus catatan ganda</h3><p>Tidak ada lagi buku terpisah untuk penjualan, stok, dan rekap harian. Satu arsip digital bisa ditelusuri kapan saja.</p></li>
+        <li><span class="no mono">05</span><h3>Menjawab pertanyaan rutin</h3><p>Asisten chat di pojok layar membantu cek produk terlaris, harga, stok, dan cara bayar — lengkap dengan jalur langsung ke WhatsApp.</p></li>
+        <li><span class="no mono">06</span><h3>Mengubah data menjadi konteks</h3><p>Dashboard merangkum penjualan dan tren produk dalam tampilan yang mudah dipahami, bukan deretan angka mentah.</p></li>
+      </ol>
     </div>
-  </div>
-</section>
-<section class="wrap section" id="kategori">
-  <h2>Kategori Populer</h2>
-  <p class="sub">Produk yang paling sering dicari pelanggan.</p>
-  <div class="grid">
-    <div class="card">
-      <h3>Kopi &amp; Minuman</h3>
-      <p>Berbagai pilihan kopi dan minuman segar untuk pelanggan setia Anda.</p>
+  </section>
+
+  <section class="wrap section" id="tahapan">
+    <div class="section-head">
+      <p class="eyebrow">Tahapan pengembangan</p>
+      <h2>Bagaimana Kasirly dibangun. <em>Tahap demi tahap.</em></h2>
+      <p>Ini adalah perjalanan pengembangan proyek portofolio — dari fondasi layar kasir hingga demo publik yang bisa langsung diuji.</p>
     </div>
-    <div class="card">
-      <h3>Roti &amp; Kue</h3>
-      <p>Roti dan kue yang dibuat segar setiap hari dengan bahan berkualitas.</p>
+
+    <ol class="timeline">
+      <li class="stage">
+        <span class="stage-label">Tahap pertama</span>
+        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
+        <div class="stage-content">
+          <h3>Fondasi POS</h3>
+          <p>Layar kasir, katalog produk, keranjang belanja, dan pembayaran tunai — inti yang memungkinkan toko mencatat transaksi secara digital.</p>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="stage-label">Tahap kedua</span>
+        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
+        <div class="stage-content">
+          <h3>Stok &amp; laporan</h3>
+          <p>Pengurangan stok otomatis di setiap transaksi, lalu laporan harian dan daftar produk terlaris tersusun dari basis data yang sama.</p>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="stage-label">Tahap ketiga</span>
+        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
+        <div class="stage-content">
+          <h3>Asisten chat</h3>
+          <p>Widget chat menjawab pertanyaan umum seputar produk, harga, dan pembayaran, melengkapi bantuan langsung via WhatsApp.</p>
+        </div>
+      </li>
+      <li class="stage is-current">
+        <span class="stage-label">Tahap keempat</span>
+        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
+        <div class="stage-content">
+          <h3>Demo publik</h3>
+          <p>Demo dibuka untuk dicoba dengan katalog 1.000 produk contoh dan 1.000.000 transaksi contoh agar laporan dapat diuji pada skala yang terasa nyata.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="cta-band">
+      <div>
+        <h2>Siap mencoba Kasirly? <em>Masuk dan jelajahi.</em></h2>
+        <p>Masuk ke dashboard demo untuk melihat alur kasir, stok, dan laporan secara langsung.</p>
+      </div>
+      <a class="btn" href="#masuk">Masuk ke Kasirly</a>
     </div>
-    <div class="card">
-      <h3>Camilan</h3>
-      <p>Aneka camilan favorit pelanggan untuk menemani waktu santai mereka.</p>
-    </div>
-  </div>
-</section>
-<section class="wrap section" id="fitur">
-  <h2>Fitur untuk Pemilik Toko</h2>
-  <p class="sub">Semua yang dibutuhkan toko Anda, tanpa kerumitan.</p>
-  <div class="grid">
-    <div class="card">
-      <div class="tag">Fitur</div>
-      <h3>Transaksi Kilat</h3>
-      <p>Proses penjualan dalam hitungan detik, tanpa antre dan tanpa ribet.</p>
-    </div>
-    <div class="card">
-      <div class="tag">Fitur</div>
-      <h3>Laporan Harian</h3>
-      <p>Pantau penjualan, keuntungan, dan produk terlaris setiap hari.</p>
-    </div>
-    <div class="card">
-      <div class="tag">Fitur</div>
-      <h3>Pelanggan &amp; Diskon</h3>
-      <p>Simpan data pelanggan dan berikan diskon untuk pelanggan setia.</p>
-    </div>
-  </div>
-</section>
-<section class="wrap section">
-  <div class="cta-band">
-    <div>
-      <h2>Siap Mengelola Toko Lebih Pintar?</h2>
-      <p>Masuk sekarang dan mulai kelola toko Anda hari ini.</p>
-    </div>
-    <a class="btn" href="#masuk">Masuk Sekarang</a>
-  </div>
-</section>
+  </section>
 </main>
 
 <footer class="footer">
   <div class="wrap footer-inner">
-    <div>© 2026 TokoPintar · Aplikasi kasir POS modern untuk toko Anda.</div>
-    <nav aria-label="Navigasi Footer">
-      <a href="#produk">Produk</a> <span aria-hidden="true">·</span>
-      <a href="#fitur">Fitur</a> <span aria-hidden="true">·</span>
-      <a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar" target="_blank" rel="noopener noreferrer">Bantuan</a>
+    <div>© 2026 Kasirly · Aplikasi kasir POS modern.</div>
+    <nav aria-label="Navigasi footer">
+      <a href="#pilar">Pilar</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#tahapan">Tahapan</a>
+      <a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20Kasirly" target="_blank" rel="noopener noreferrer">Bantuan via WhatsApp</a>
     </nav>
-    <p class="wa-footer"><a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20TokoPintar" target="_blank" rel="noopener noreferrer">Butuh bantuan? Hubungi kami via WhatsApp</a></p>
   </div>
 </footer>
+
 <script>
   const API_BASE = (window.location.hostname.endsWith("github.io") || window.location.hostname === "vikysimbohportofolio.my.id") ? "https://projectportofolio-production.up.railway.app" : "";
   document.getElementById("backendLoginLink").href = API_BASE + "/login";
@@ -344,12 +1579,16 @@ body::before {
     }
   });
 </script>
-<!-- Widget chat Asisten TokoPintar (melengkapi tombol WhatsApp, bukan menggantinya) -->
-<button class="chat-fab" id="chatFab" type="button" aria-label="Buka chat bantuan" aria-expanded="false" aria-controls="chatPanel">💬</button>
-<section class="chat-panel" id="chatPanel" aria-label="Chat Asisten TokoPintar" hidden>
+<!-- Widget chat Asisten Kasirly -->
+<button class="chat-fab" id="chatFab" type="button" aria-label="Buka chat bantuan Kasirly" aria-expanded="false" aria-controls="chatPanel">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+</button>
+<section class="chat-panel" id="chatPanel" aria-label="Chat Asisten Kasirly" hidden>
   <header class="chat-header">
-    <div><strong>Asisten TokoPintar</strong><span>Online — balas otomatis</span></div>
-    <button class="chat-close" id="chatClose" aria-label="Tutup chat">✕</button>
+    <div><strong>Asisten Kasirly</strong><span>Online · balas otomatis</span></div>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
   </header>
   <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
   <div class="chat-chips" id="chatChips">
@@ -360,14 +1599,17 @@ body::before {
   </div>
   <form class="chat-input-row" id="chatForm">
     <input id="chatInput" type="text" placeholder="Tulis pertanyaan..." aria-label="Tulis pertanyaan untuk asisten" maxlength="500" autocomplete="off" />
-    <button type="submit" id="chatSend" aria-label="Kirim pesan">➤</button>
+    <button type="submit" id="chatSend" aria-label="Kirim pesan">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+    </button>
   </form>
 </section>
+
 <script>
 (function () {
   // Konfigurasi terpusat (ubah WA_NUMBER di satu tempat saja jika perlu)
   const WA_NUMBER = "6281358785835";
-  const WA_URL = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Halo, saya butuh bantuan dengan TokoPintar");
+  const WA_URL = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Halo, saya butuh bantuan dengan Kasirly");
 
   // Sinkronisasi seluruh tautan WhatsApp
   document.querySelectorAll("[data-wa-link]").forEach(function (el) {
@@ -401,7 +1643,7 @@ body::before {
     if (shouldOpen) {
       if (!greeted) {
         greeted = true;
-        addMessage("bot", "Halo! Saya Asisten TokoPintar. Tanyakan soal produk terlaris, harga dan stok, atau cara pembayaran — atau pilih salah satu tombol di bawah.");
+        addMessage("bot", "Halo! Saya Asisten Kasirly. Tanyakan soal produk terlaris, harga dan stok, atau cara pembayaran — atau pilih salah satu tombol di bawah.");
       }
       input.focus();
     }
