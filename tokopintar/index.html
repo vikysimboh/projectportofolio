@@ -1,1619 +1,185 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<!--
-  Brand saat ini: Kasirly (Find & Replace "Kasirly" / "KASIRLY" jika memilih nama lain)
-  Design System: 60-30-10 Warm Editorial (Alabaster, Espresso, Semantic Cobalt/Amber/Emerald/Terracotta)
-  Tipografi: Fraunces (Display) + Inter (UI) + IBM Plex Mono (Struk & Data Presisi)
--->
-<title>Kasirly — Aplikasi Kasir POS Modern</title>
-<meta name="description" content="Kasirly adalah aplikasi kasir POS modern untuk mengelola produk, transaksi cepat, stok otomatis, dan laporan harian dalam satu dashboard." />
-<link rel="canonical" href="https://vikysimbohportofolio.my.id/tokopintar/" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b47c4'/%3E%3Cpath d='M9 6h14a1.5 1.5 0 0 1 1.5 1.5V26l-3-2-2.5 2-3-2-3 2-2.5-2-3 2V7.5A1.5 1.5 0 0 1 9 6Z' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12 12h8M12 16.5h5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://vikysimbohportofolio.my.id/tokopintar/" />
-<meta property="og:title" content="Kasirly — Aplikasi Kasir POS Modern" />
-<meta property="og:description" content="Kelola produk, transaksi, stok otomatis, dan laporan usaha dalam satu dashboard yang rapi dan cepat digunakan." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<style>
-/* =========================================================
-   KASIRLY DESIGN TOKENS — 60-30-10 Semantic System
-   Satu sumber kebenaran, tanpa override berlapis.
-   ========================================================= */
-:root {
-  /* 60% Kanvas & Permukaan (hangat, ringan, modern) */
-  --bg-canvas: #f8f4ec;
-  --bg-sunken: #efe8da;
-  --bg-surface: #ffffff;
-  --bg-input: #fcfaf5;
-  --bg-dark: #2b1e14;
-  --border-subtle: #dfd5c3;
-  --border-strong: #967a4e; /* >= 3.88:1 di atas input (WCAG 1.4.11) */
-
-  /* 30% Ink & Tipografi */
-  --text-primary: #1f1914;
-  --text-secondary: #52473b;
-  --text-muted: #665848;
-  --text-placeholder: #7a6a55;
-  --text-on-dark: #fdf8f0;
-  --text-on-dark-muted: #dfd3c3;
-
-  /* 10% Aksen Semantik (disiplin fungsi) */
-  --accent: #1b47c4;         /* Brand, CTA primer, link, fokus, aktif */
-  --accent-hover: #1539a3;
-  --accent-soft: #edf2fe;
-  --accent-bar-muted: #c7d6fa;
-  --accent-ink: #ffffff;
-
-  --warn: #9a4a06;           /* Khusus peringatan / stok menipis */
-  --warn-fill: #d97706;
-  --warn-bright: #f2b866;
-  --warn-cta: #e8a23d;
-  --warn-cta-ink: #231507;
-  --warn-soft: #fef3c7;
-
-  --danger: #9e2d1a;         /* Khusus error / validasi gagal */
-  --danger-soft: #fdebe7;
-  --danger-line: #eabdb3;
-
-  --success: #0a6248;        /* Khusus laporan positif / pertumbuhan */
-  --success-fill: #0d7a5a;
-  --success-bar-muted: #c5e3d7;
-  --success-soft: #e6f4ee;
-
-  /* Bentuk & Elevasi */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
-  --shadow-card: 0 1px 3px rgba(31, 25, 20, 0.05), 0 8px 24px rgba(31, 25, 20, 0.04);
-  --shadow-pop: 0 18px 44px rgba(31, 25, 20, 0.14);
-
-  /* Font */
-  --font-serif: "Fraunces", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-}
-
-/* =========================================================
-   BASE & TYPOGRAPHY
-   ========================================================= */
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-  min-height: 100vh;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
-section[id], div[id] { scroll-margin-top: 84px; }
-
-a { color: var(--accent); }
-:focus-visible {
-  outline: 2.5px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 5px;
-}
-
-.skip-link {
-  position: absolute;
-  top: -100px;
-  left: 16px;
-  z-index: 2000;
-  background: var(--bg-dark);
-  color: var(--text-on-dark);
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-}
-.skip-link:focus { top: 16px; }
-
-.serif,
-.brand-name,
-.hero h1,
-.section-head h2,
-.pillar h3,
-.cta-band h2,
-.stat strong,
-.stage h3 {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-}
-h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
-em { font-style: italic; font-weight: inherit; }
-.num { font-variant-numeric: tabular-nums; }
-.mono {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* =========================================================
-   BUTTONS
-   ========================================================= */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 12px 24px;
-  border-radius: 999px;
-  text-decoration: none;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 15px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
-  cursor: pointer;
-  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 80ms ease-out;
-}
-.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn:active { transform: scale(0.98); }
-.btn:disabled { opacity: 0.6; cursor: wait; }
-.btn--sm { min-height: 40px; padding: 8px 18px; font-size: 14px; }
-.btn--ghost {
-  background: transparent;
-  color: var(--text-primary);
-  border-color: var(--border-strong);
-}
-.btn--ghost:hover { background: var(--bg-sunken); border-color: var(--text-primary); }
-
-/* =========================================================
-   STICKY HEADER & MOBILE NAV
-   ========================================================= */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 500;
-  background: color-mix(in srgb, var(--bg-canvas) 92%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 72px;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  flex-shrink: 0;
-}
-.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-.brand-name {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.brand-sub {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-.brand-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin-left: 4px;
-}
-.nav-desktop {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-.nav-desktop a.nav-link {
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 14.5px;
-  font-weight: 500;
-  transition: color 140ms ease-out;
-}
-.nav-desktop a.nav-link:hover { color: var(--text-primary); }
-.nav-actions { display: flex; align-items: center; gap: 12px; }
-
-
-
-/* =========================================================
-   HERO SECTION (ABOVE THE FOLD)
-   ========================================================= */
-.hero {
-  padding-top: clamp(48px, 7vw, 88px);
-  padding-bottom: clamp(48px, 6vw, 72px);
-}
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin: 0 0 24px;
-}
-.eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 2px;
-}
-.hero h1 {
-  font-size: clamp(40px, 6.2vw, 74px);
-  line-height: 1.12;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  margin: 0 0 24px;
-  max-width: 17ch;
-}
-.hero h1 em { color: var(--accent); }
-.hero-lede {
-  color: var(--text-secondary);
-  font-size: clamp(16.5px, 1.8vw, 19px);
-  line-height: 1.7;
-  margin: 0 0 32px;
-  max-width: 60ch;
-}
-.hero-cta {
-  display: flex;
-  align-items: center;
-  gap: 16px 24px;
-  flex-wrap: wrap;
-  margin-bottom: 56px;
-}
-.hero-link {
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--text-primary);
-  text-decoration: none;
-  border-bottom: 1.5px solid var(--border-strong);
-  padding-bottom: 2px;
-  transition: color 140ms ease-out, border-color 140ms ease-out;
-}
-.hero-link:hover { color: var(--accent); border-color: var(--accent); }
-
-/* POS Mockup */
-.pos-figure { margin: 0; }
-.pos-frame {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
-  overflow: hidden;
-}
-.pos-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-sunken);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-.pos-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--border-strong);
-  opacity: 0.45;
-}
-.pos-dot.on { background: var(--accent); opacity: 1; }
-.pos-body { display: grid; grid-template-columns: 1.6fr 1fr; }
-.pos-products {
-  padding: 24px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  align-content: start;
-}
-.pos-tile {
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 16px;
-  background: var(--bg-surface);
-}
-.pos-tile .tile-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin-bottom: 12px;
-}
-.pos-tile.is-low .tile-icon { background: var(--warn-soft); color: var(--warn); }
-.pos-tile b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-.pos-tile span.tile-meta { font-size: 12.5px; color: var(--text-secondary); }
-.pos-tile .low-pill {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-.pos-chart {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 68px;
-  margin-top: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-subtle);
-}
-.pos-chart i {
-  flex: 1;
-  display: block;
-  background: var(--accent-bar-muted);
-  border-radius: 4px 4px 0 0;
-}
-.pos-chart i.hot { background: var(--accent); }
-
-.pos-cart {
-  border-left: 1px solid var(--border-subtle);
-  background: var(--bg-input);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-}
-.pos-cart-title {
-  margin: 0 0 14px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.pos-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13.5px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--border-subtle);
-  color: var(--text-secondary);
-}
-.pos-line b { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
-.pos-total {
-  margin-top: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-top: 18px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.pos-total strong { font-size: 22px; color: var(--accent); font-weight: 600; }
-.pos-pay {
-  margin-top: 14px;
-  text-align: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  font-size: 14px;
-  padding: 12px;
-  border-radius: 999px;
-}
-.pos-caption { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
-
-/* =========================================================
-   STATS STRIP (Warm Sunken Tone — cohesive with canvas)
-   ========================================================= */
-.stats {
-  background: var(--bg-sunken);
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 52px 0;
-}
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
-}
-.stat strong {
-  display: block;
-  font-size: clamp(36px, 4.4vw, 54px);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-  color: var(--text-primary);
-}
-.stat strong::after {
-  content: "";
-  display: block;
-  width: 32px;
-  height: 3px;
-  background: var(--accent);
-  border-radius: 2px;
-  margin-top: 12px;
-}
-.stat span {
-  display: block;
-  margin-top: 12px;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  max-width: 30ch;
-}
-.stats-note {
-  margin: 32px 0 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-/* =========================================================
-   SECTIONS & THREE PILLARS
-   ========================================================= */
-.section { padding-top: clamp(68px, 8vw, 100px); }
-.section-head { max-width: 720px; margin-bottom: 52px; }
-.section-head .eyebrow { margin-bottom: 18px; }
-.section-head h2 {
-  font-size: clamp(32px, 4.2vw, 48px);
-  line-height: 1.12;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  margin: 0 0 18px;
-}
-.section-head h2 em { color: var(--accent); }
-.section-head p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 17px;
-  line-height: 1.7;
-  max-width: 60ch;
-}
-
-.pillar {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  align-items: center;
-  padding: 52px 0;
-  border-top: 1px solid var(--border-subtle);
-}
-.pillar:first-of-type { border-top: none; padding-top: 0; }
-.pillar.flip .pillar-visual { order: 2; }
-.pillar-tag {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
-  margin: 0 0 12px;
-}
-.pillar--warn .pillar-tag, .pillar--warn h3 em { color: var(--warn); }
-.pillar--success .pillar-tag, .pillar--success h3 em { color: var(--success); }
-.pillar h3 {
-  font-size: clamp(27px, 3.2vw, 36px);
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  margin: 0 0 16px;
-}
-.pillar h3 em { color: var(--accent); }
-.pillar p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 16.5px;
-  line-height: 1.7;
-  max-width: 52ch;
-}
-figure.pillar-visual {
-  margin: 0;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  box-shadow: var(--shadow-card);
-}
-.pillar-visual figcaption {
-  margin-top: 18px;
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-
-/* Receipt card */
-.receipt {
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 22px 24px;
-  max-width: 380px;
-  margin: 0 auto;
-}
-.receipt-brand {
-  margin: 0 0 2px;
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-align: center;
-  letter-spacing: 0.14em;
-  color: var(--text-primary);
-}
-.receipt-sub {
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0 0 14px;
-}
-.receipt dl { margin: 0; }
-.receipt dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  padding: 7px 0;
-  color: var(--text-secondary);
-}
-.receipt dd { margin: 0; font-weight: 500; color: var(--text-primary); white-space: nowrap; }
-.receipt .receipt-total {
-  border-top: 1px dashed var(--border-strong);
-  margin-top: 8px;
-  padding-top: 12px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.receipt .receipt-total dd { color: var(--accent); font-size: 16px; font-weight: 600; }
-
-/* Stock rows with per-item progress bars */
-.stock-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-.stock-item-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font-size: 14px;
-}
-.stock-name { color: var(--text-primary); font-weight: 500; }
-.stock-qty { color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap; }
-.stock-qty.is-low { color: var(--warn); font-weight: 600; }
-.stock-bar {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--bg-sunken);
-  margin-top: 8px;
-  overflow: hidden;
-}
-.stock-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-}
-.stock-bar i.is-low { background: var(--warn-fill); }
-
-/* Report card (single-family Emerald) */
-.report-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 112px;
-  margin-bottom: 8px;
-}
-.report-chart i {
-  flex: 1;
-  display: block;
-  background: var(--success-bar-muted);
-  border-radius: 5px 5px 0 0;
-}
-.report-chart i.hot { background: var(--success-fill); }
-.report-days {
-  display: flex;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 20px;
-}
-.report-days span { flex: 1; text-align: center; }
-.report-rows { margin: 0; }
-.report-rows div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 14px;
-}
-.report-rows dt { color: var(--text-secondary); }
-.report-rows dd { margin: 0; font-weight: 600; color: var(--text-primary); }
-.report-rows dd.is-warn { color: var(--warn); }
-
-/* =========================================================
-   FEATURES CARD (Fixed outer wrap vs inner card padding)
-   ========================================================= */
-.feature-card {
-  background: var(--bg-sunken);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  padding: clamp(32px, 5vw, 72px) clamp(24px, 4.5vw, 60px);
-}
-.role-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border-subtle);
-}
-.role-list li {
-  display: grid;
-  grid-template-columns: 64px 280px 1fr;
-  gap: 28px;
-  padding: 26px 0;
-  border-bottom: 1px solid var(--border-subtle);
-  align-items: baseline;
-}
-.role-list .no {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--accent);
-}
-.role-list h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.role-list p {
-  margin: 0;
-  color: var(--text-secondary);
-  line-height: 1.65;
-  max-width: 60ch;
-}
-
-/* =========================================================
-   TIMELINE (Robust rail column — never drifts!)
-   ========================================================= */
-.timeline { list-style: none; margin: 0; padding: 0; }
-.stage {
-  display: grid;
-  grid-template-columns: 168px 28px 1fr;
-  gap: 0 24px;
-  align-items: stretch;
-}
-.stage-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
-  padding-top: 5px;
-  text-align: right;
-}
-.stage-rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.stage-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--bg-canvas);
-  border: 2.5px solid var(--accent);
-  margin-top: 7px;
-  flex-shrink: 0;
-}
-.stage.is-current .stage-dot {
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-.stage-line {
-  width: 1.5px;
-  flex: 1;
-  min-height: 32px;
-  background: var(--border-subtle);
-  margin-top: 6px;
-}
-.stage:last-child .stage-line { display: none; }
-.stage-content { padding-bottom: 44px; }
-.stage:last-child .stage-content { padding-bottom: 0; }
-.stage h3 {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.stage p {
-  margin: 0;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 60ch;
-}
-
-/* =========================================================
-   CTA BAND (Espresso dark + high-contrast amber button)
-   ========================================================= */
-.cta-band {
-  margin-top: clamp(64px, 8vw, 96px);
-  border-radius: var(--radius-xl);
-  padding: clamp(36px, 5vw, 56px);
-  background: var(--bg-dark);
-  color: var(--text-on-dark);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-}
-.cta-band h2 {
-  margin: 0 0 10px;
-  font-size: clamp(28px, 3.6vw, 40px);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-}
-.cta-band h2 em { color: var(--warn-bright); }
-.cta-band p {
-  margin: 0;
-  color: var(--text-on-dark-muted);
-  line-height: 1.65;
-  max-width: 52ch;
-}
-.cta-band .btn {
-  background: var(--warn-cta);
-  border-color: var(--warn-cta);
-  color: var(--warn-cta-ink);
-  white-space: nowrap;
-}
-.cta-band .btn:hover {
-  background: var(--warn-bright);
-  border-color: var(--warn-bright);
-}
-
-/* =========================================================
-   FOOTER
-   ========================================================= */
-.footer {
-  margin-top: 72px;
-  padding: 32px 0 108px;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.footer nav a {
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-weight: 500;
-}
-.footer nav a:hover { color: var(--accent); text-decoration: underline; }
-
-.login-sub {
-  margin: 0 0 24px;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-.demo-note {
-  margin: 0 0 20px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--text-primary);
-  font-size: 13px;
-  line-height: 1.55;
-}
-.demo-note a { font-weight: 600; text-decoration: underline; }
-.login-error {
-  display: none;
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--danger-soft);
-  color: var(--danger);
-  border: 1px solid var(--danger-line);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-#loginForm { display: grid; gap: 18px; }
-.login-field label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 7px;
-}
-.login-field input {
-  width: 100%;
-  min-height: 50px;
-  padding: 12px 15px;
-  border-radius: 12px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-input);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 15px;
-  transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
-}
-.login-field input::placeholder { color: var(--text-placeholder); }
-.login-field input:hover { border-color: var(--text-primary); }
-.login-field input:focus {
-  border-color: var(--accent);
-  background: var(--bg-surface);
-  outline: none;
-  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.login-row-meta {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: -6px;
-}
-.login-row-meta a {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-.login-row-meta a:hover { color: var(--accent); text-decoration: underline; }
-.login-submit { width: 100%; min-height: 50px; border-radius: 12px; font-size: 15.5px; }
-.login-help {
-  margin: 22px 0 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 13.5px;
-  color: var(--text-secondary);
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.login-help a { font-weight: 600; text-decoration: none; }
-.login-help a:hover { text-decoration: underline; }
-
-/* =========================================================
-   CHAT WIDGET
-   ========================================================= */
-.chat-fab {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 1000;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  cursor: pointer;
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: var(--shadow-pop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 140ms ease-out, transform 80ms ease-out;
-}
-.chat-fab:hover { background: var(--accent-hover); }
-.chat-fab:active { transform: scale(0.96); }
-.chat-panel {
-  position: fixed;
-  right: 20px;
-  bottom: 88px;
-  z-index: 1000;
-  width: min(368px, calc(100vw - 32px));
-  height: min(520px, calc(100dvh - 116px));
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
-  overflow: hidden;
-}
-.chat-panel[hidden] { display: none; }
-.chat-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--bg-sunken);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.chat-header strong { display: block; font-size: 14.5px; font-weight: 700; }
-.chat-header span { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.chat-close {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-}
-.chat-close:hover { color: var(--text-primary); background: var(--border-subtle); }
-.chat-messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.chat-msg {
-  max-width: 86%;
-  padding: 10px 13px;
-  border-radius: 14px;
-  font-size: 14px;
-  line-height: 1.55;
-  white-space: pre-line;
-  word-break: break-word;
-}
-.chat-msg.bot {
-  align-self: flex-start;
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-bottom-left-radius: 4px;
-}
-.chat-msg.user {
-  align-self: flex-end;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-bottom-right-radius: 4px;
-}
-.chat-msg.user a { color: #ffffff; text-decoration: underline; }
-.chat-msg.typing { color: var(--text-muted); font-style: italic; }
-.chat-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 0 14px 10px;
-}
-.chat-chips button {
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
-  padding: 8px 13px;
-  border-radius: 999px;
-  cursor: pointer;
-  min-height: 40px;
-}
-.chat-chips button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.chat-input-row {
-  display: flex;
-  gap: 8px;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--border-subtle);
-}
-.chat-input-row input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 13px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-input);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 14px;
-}
-.chat-input-row input::placeholder { color: var(--text-placeholder); }
-.chat-input-row input:focus {
-  border-color: var(--accent);
-  background: var(--bg-surface);
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.chat-input-row button {
-  width: 44px;
-  min-height: 44px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.chat-input-row button:hover { background: var(--accent-hover); }
-.chat-input-row button:disabled { opacity: 0.55; cursor: wait; }
-
-/* =========================================================
-   RESPONSIVE & REDUCED MOTION
-   ========================================================= */
-@media (max-width: 860px) {
-  .pillar { grid-template-columns: 1fr; gap: 32px; padding: 44px 0; }
-  .pillar.flip .pillar-visual { order: 0; }
-  .role-list li { grid-template-columns: 44px 1fr; gap: 6px 16px; }
-  .role-list p { grid-column: 2; }
-  .stage { grid-template-columns: 24px 1fr; gap: 0 16px; }
-  .stage-label { grid-column: 2; text-align: left; padding: 0 0 4px; order: 1; }
-  .stage-rail { grid-column: 1; grid-row: 1 / span 2; }
-  .stage-content { grid-column: 2; order: 2; padding-bottom: 36px; }
-}
-@media (max-width: 760px) {
-  .wrap { padding: 0 20px; }
-  .nav-desktop { display: none; }
-  .brand-badge { display: none; }
-  .hero-cta { margin-bottom: 40px; }
-  .pos-body { grid-template-columns: 1fr; }
-  .pos-cart { border-left: none; border-top: 1px solid var(--border-subtle); }
-  .pos-products, .pos-cart { padding: 16px; }
-  .pos-chart { display: none; }
-  .stats-grid { grid-template-columns: 1fr; gap: 28px; }
-  .cta-band { flex-direction: column; align-items: flex-start; }
-  figure.pillar-visual { padding: 20px; }
-  .receipt { padding: 18px; }
-  .chat-panel { right: 16px; bottom: 84px; }
-  .chat-fab { right: 16px; bottom: 16px; }
-  .chat-chips button { min-height: 44px; }
-}
-@media (max-width: 480px) {
-  .pos-products { grid-template-columns: 1fr; }
-  .role-list li { grid-template-columns: 1fr; gap: 4px; }
-  .role-list p { grid-column: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .btn, .chat-fab, .login-field input { transition: none; }
-  .btn:active, .chat-fab:active { transform: none; }
-}
-
-/* Login split panel (dari login-v2) terintegrasi di landing */
-.login-section { padding: 24px 24px 72px; scroll-margin-top: 96px; }
-.login-shell { display:grid; grid-template-columns:1.05fr 1fr; border:1px solid var(--border-subtle); border-radius:var(--radius-xl); overflow:hidden; background:var(--bg-surface); box-shadow:var(--shadow-pop); }
-.login-visual { background:var(--bg-dark); color:var(--text-on-dark); padding:48px; display:flex; flex-direction:column; }
-.visual-eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--warn-bright); margin:0 0 20px; }
-.visual-eyebrow::before { content:""; width:28px; height:2px; background:var(--warn-bright); }
-.visual-title { font-family:var(--font-serif); font-size:clamp(30px,3.4vw,42px); line-height:1.14; font-weight:600; letter-spacing:-.02em; margin:0 0 16px; max-width:16ch; }
-.visual-title em { color:var(--warn-bright); }
-.visual-sub { margin:0 0 36px; color:var(--text-on-dark-muted); font-size:15.5px; line-height:1.65; max-width:40ch; }
-.login-receipt { margin-top:auto; background:var(--bg-input); color:var(--text-primary); border-radius:16px; padding:20px 24px; max-width:380px; }
-.login-receipt dl { margin:14px 0 0; }
-.login-receipt dl div { display:flex; justify-content:space-between; gap:16px; padding:5px 0; font-size:13px; }
-.login-receipt dt { margin:0; } .login-receipt dd { margin:0; font-weight:600; }
-.login-receipt .receipt-total { border-top:1px dashed var(--border-strong); margin-top:8px; padding-top:12px; font-weight:700; }
-.login-card { padding:48px; display:flex; flex-direction:column; justify-content:center; }
-.login-card h2 { font-family:var(--font-serif); margin:0 0 8px; font-size:clamp(28px,2.8vw,34px); line-height:1.15; font-weight:600; letter-spacing:-.02em; }
-@media (max-width:820px){ .login-shell{grid-template-columns:1fr} .login-visual{padding:32px 24px} .visual-sub{margin-bottom:0} .login-receipt{display:none} .login-card{padding:32px 24px} }
-@media (max-width:760px){ .nav-desktop{gap:14px} .nav-desktop .nav-link{display:none} .login-section{padding:8px 20px 56px} }
-</style>
-</head>
-<body id="top">
-<a class="skip-link" href="#konten">Langsung ke konten utama</a>
-
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="#top" aria-label="Kasirly — Kembali ke atas">
-      <span class="brand-mark">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 3h12a1.5 1.5 0 0 1 1.5 1.5V21l-3-2-2.25 2L12 19l-2.25 2L7.5 19l-3 2V4.5A1.5 1.5 0 0 1 6 3Z"/>
-          <path d="M8.5 8.5h7"/>
-          <path d="M8.5 12.5h4.5"/>
-        </svg>
-      </span>
-      <span class="brand-text">
-        <span class="brand-name">Kasirly</span>
-        <span class="brand-sub">Aplikasi kasir POS</span>
-      </span>
-      <span class="brand-badge">Demo</span>
-    </a>
-
-    <nav class="nav-desktop" aria-label="Navigasi utama">
-      <a class="nav-link" href="#pilar">Pilar</a>
-      <a class="nav-link" href="#fitur">Fitur</a>
-      <a class="nav-link" href="#tahapan">Tahapan</a>
-      <a class="btn btn--sm" href="#masuk">Masuk</a>
-    </nav>
-
-  </div>
-
-</header>
-
-<main id="konten">
-  <section class="wrap hero">
-    <p class="eyebrow">Aplikasi kasir modern · Demo portofolio</p>
-    <h1>Kasir yang rapi, <em>untuk usaha yang tumbuh.</em></h1>
-    <p class="hero-lede">Setiap toko punya ritmenya sendiri: pelanggan datang, barang berpindah tangan, stok berkurang, dan di akhir hari pemilik ingin tahu apa yang sebenarnya terjadi. Kasirly mencatat semuanya dalam satu dashboard — transaksi, stok, dan laporan — supaya kasir fokus melayani, bukan mencatat ulang.</p>
-    <div class="hero-cta">
-      <a class="btn" href="#masuk">Masuk ke Kasirly</a>
-      <a class="hero-link" href="#pilar">Lihat tiga pilarnya</a>
-    </div>
-
-    <figure class="pos-figure" role="img" aria-label="Contoh tampilan layar POS Kasirly: daftar produk Minyak goreng 2 L, Gula pasir 1 kg, Sabun cuci piring, dan Tisu wajah di kiri, keranjang berisi tiga item dengan total Rp84.000 di kanan">
-      <div class="pos-frame" aria-hidden="true">
-        <div class="pos-bar">
-          <span class="pos-dot on"></span>
-          <span class="pos-dot"></span>
-          <span class="pos-dot"></span>
-          <span style="margin-left:6px">Kasirly · Transaksi baru</span>
-        </div>
-        <div class="pos-body">
-          <div class="pos-products">
-            <div class="pos-tile">
-              <span class="tile-icon">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M10.5 3v3L8 9.5V20a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 20V9.5L13.5 6V3"/><path d="M8 14h8"/></svg>
-              </span>
-              <b>Minyak goreng 2 L</b>
-              <span class="tile-meta mono">Rp42.000 · stok 48</span>
-            </div>
-            <div class="pos-tile is-low">
-              <span class="tile-icon">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l1.5 4L19 20H5L6.5 8 8 4Z"/><path d="M6.5 8h11"/><path d="M9.5 14h5"/></svg>
-              </span>
-              <b>Gula pasir 1 kg</b>
-              <span class="tile-meta mono">Rp18.000 · stok 6</span><span class="low-pill">Menipis</span>
-            </div>
-            <div class="pos-tile">
-              <span class="tile-icon">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 4 6 7.2 6 10.5a6 6 0 1 1-12 0C6 10.7 9 7.5 12 3.5Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg>
-              </span>
-              <b>Sabun cuci piring</b>
-              <span class="tile-meta mono">Rp12.000 · stok 120</span>
-            </div>
-            <div class="pos-tile">
-              <span class="tile-icon">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h18v7H3z"/><path d="M12 13c-1.2-3 0-6 3-7.5.2 3.2-1 6-3 7.5Zm0 0c1.2-3 0-6-3-7.5-.2 3.2 1 6 3 7.5Z"/></svg>
-              </span>
-              <b>Tisu wajah</b>
-              <span class="tile-meta mono">Rp8.000 · stok 35</span>
-            </div>
-            <div class="pos-chart">
-              <i style="height:36%"></i>
-              <i style="height:50%"></i>
-              <i style="height:42%"></i>
-              <i style="height:64%"></i>
-              <i style="height:58%"></i>
-              <i class="hot" style="height:94%"></i>
-              <i style="height:72%"></i>
-            </div>
-          </div>
-
-          <div class="pos-cart">
-            <p class="pos-cart-title">Keranjang belanja</p>
-            <div class="pos-line"><span>Minyak goreng 2 L ×1</span><b class="mono">Rp42.000</b></div>
-            <div class="pos-line"><span>Gula pasir 1 kg ×1</span><b class="mono">Rp18.000</b></div>
-            <div class="pos-line"><span>Sabun cuci piring ×2</span><b class="mono">Rp24.000</b></div>
-            <div class="pos-total"><span>Total</span><strong class="mono">Rp84.000</strong></div>
-            <div class="pos-pay">Bayar</div>
-          </div>
-        </div>
-      </div>
-      <figcaption class="pos-caption">Contoh tampilan kasir — katalog produk dan keranjang belanja dalam satu layar.</figcaption>
-    </figure>
-  </section>
-
-  <section class="wrap login-section" id="masuk" aria-labelledby="loginTitle">
-    <div class="login-shell">
-      <aside class="login-visual" aria-label="Ilustrasi halaman masuk Kasirly">
-        <p class="visual-eyebrow">Dashboard Kasirly</p>
-        <p class="visual-title">Hari yang rapi dimulai dari kasir yang <em>siap.</em></p>
-        <p class="visual-sub">Masuk untuk membuka layar transaksi, memantau stok otomatis, dan membaca laporan harian toko dalam satu dashboard.</p>
-        <div class="login-receipt" role="img" aria-label="Contoh struk transaksi Kasirly: Minyak goreng 2 L Rp42.000, Gula pasir 1 kg Rp18.000, Sabun cuci piring 2 buah Rp24.000, total Rp84.000">
-          <p class="receipt-brand">KASIRLY</p>
-          <p class="receipt-sub">Contoh struk transaksi</p>
-          <dl class="mono" aria-hidden="true">
-            <div><dt>Minyak goreng 2 L ×1</dt><dd>Rp42.000</dd></div>
-            <div><dt>Gula pasir 1 kg ×1</dt><dd>Rp18.000</dd></div>
-            <div><dt>Sabun cuci piring ×2</dt><dd>Rp24.000</dd></div>
-            <div class="receipt-total"><dt>Total</dt><dd>Rp84.000</dd></div>
-          </dl>
-        </div>
-      </aside>
-      <div class="login-card">
-        <h2 id="loginTitle">Masuk ke toko Anda</h2>
-        <p class="login-sub">Gunakan akun kasir atau pemilik yang sudah terdaftar.</p>
-        <p class="demo-note">Ingin mencoba demo portofolio? Minta akses akun uji coba melalui <a data-wa-demo href="https://wa.me/6281358785835?text=Halo%2C%20saya%20ingin%20mencoba%20akun%20demo%20Kasirly" target="_blank" rel="noopener noreferrer">WhatsApp pemilik</a>.</p>
-        <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
-        <form id="loginForm">
-          <div class="login-field">
-            <label for="username">Nama pengguna</label>
-            <input id="username" name="username" type="text" placeholder="contoh: Admin" autocomplete="username" autocapitalize="none" spellcheck="false" required />
-          </div>
-          <div class="login-field">
-            <label for="password">Kata sandi</label>
-            <input id="password" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required />
-          </div>
-          <div class="login-row-meta">
-            <a data-wa-reset href="https://wa.me/6281358785835?text=Halo%2C%20saya%20lupa%20kata%20sandi%20akun%20Kasirly" target="_blank" rel="noopener noreferrer">Lupa kata sandi?</a>
-          </div>
-          <button class="btn login-submit" id="loginButton" type="submit">Masuk</button>
-        </form>
-        <p class="login-help">
-          <a id="backendLoginLink" href="/login">Buat akun baru</a>
-          <a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20Kasirly" target="_blank" rel="noopener noreferrer">Butuh bantuan?</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="stats" aria-label="Angka kunci demo Kasirly">
-    <div class="wrap">
-      <div class="stats-grid">
-        <div class="stat"><strong class="num">1.000</strong><span>produk contoh di katalog demo, siap dicoba langsung oleh kasir</span></div>
-        <div class="stat"><strong class="num">1.000.000</strong><span>transaksi contoh di database demo untuk menguji performa laporan</span></div>
-        <div class="stat"><strong class="num">3</strong><span>proyek dalam portofolio pengembang, termasuk Kasirly ini</span></div>
-      </div>
-      <p class="stats-note">Angka di atas merupakan data simulasi demo dan portofolio, bukan klaim jumlah pengguna operasional.</p>
-    </div>
-  </section>
-
-  <section class="wrap section" id="pilar">
-    <div class="section-head">
-      <p class="eyebrow">Tiga pilar</p>
-      <h2>Sistem yang sederhana. <em>Lebih banyak waktu untuk pelanggan.</em></h2>
-      <p>Toko yang baik tidak bergantung pada ingatan kasir atau buku catatan di bawah meja. Ia bergantung pada alur yang jelas, angka yang akurat, dan tim yang bisa fokus melayani pelanggan.</p>
-    </div>
-
-    <article class="pillar">
-      <figure class="pillar-visual" role="img" aria-label="Contoh struk belanja Kasirly: Minyak goreng 2 L Rp42.000, Gula pasir 1 kg Rp18.000, Sabun cuci piring 2 buah Rp24.000, total Rp84.000, dibayar tunai Rp100.000, kembali Rp16.000">
-        <div class="receipt" aria-hidden="true">
-          <p class="receipt-brand">KASIRLY</p>
-          <p class="receipt-sub">Struk contoh · kasir Admin</p>
-          <dl class="mono">
-            <div><dt>Minyak goreng 2 L ×1</dt><dd>Rp42.000</dd></div>
-            <div><dt>Gula pasir 1 kg ×1</dt><dd>Rp18.000</dd></div>
-            <div><dt>Sabun cuci piring ×2</dt><dd>Rp24.000</dd></div>
-            <div class="receipt-total"><dt>Total</dt><dd>Rp84.000</dd></div>
-            <div><dt>Tunai</dt><dd>Rp100.000</dd></div>
-            <div><dt>Kembali</dt><dd>Rp16.000</dd></div>
-          </dl>
-        </div>
-        <figcaption>Contoh struk dari satu transaksi kasir — total dan kembalian dihitung otomatis.</figcaption>
-      </figure>
-      <div>
-        <p class="pillar-tag">Pilar pertama · Transaksi</p>
-        <h3>Antrean bergerak, <em>tanpa catatan ulang.</em></h3>
-        <p>Pilih produk, terima pembayaran, selesai. Setiap penjualan langsung tercatat rapi — item, jumlah, nominal, dan kembaliannya — sehingga tidak ada lagi rekap manual setelah toko tutup atau selisih yang membingungkan.</p>
-      </div>
-    </article>
-
-    <article class="pillar flip pillar--warn">
-      <figure class="pillar-visual" role="img" aria-label="Contoh daftar stok Kasirly dengan indikator batang: Minyak goreng 2 L tersisa 48 pcs dari 60, Gula pasir 1 kg tersisa 6 pcs dari 50 ditandai menipis, Sabun cuci piring tersisa 120 pcs dari 150, Tisu wajah tersisa 35 pcs dari 60">
-        <ul class="stock-list" aria-hidden="true">
-          <li>
-            <div class="stock-item-head"><span class="stock-name">Minyak goreng 2 L</span><span class="stock-qty mono">48 / 60 pcs</span></div>
-            <div class="stock-bar"><i style="width:80%"></i></div>
-          </li>
-          <li>
-            <div class="stock-item-head"><span class="stock-name">Gula pasir 1 kg</span><span class="stock-qty is-low mono">6 / 50 pcs · Menipis</span></div>
-            <div class="stock-bar"><i class="is-low" style="width:12%"></i></div>
-          </li>
-          <li>
-            <div class="stock-item-head"><span class="stock-name">Sabun cuci piring</span><span class="stock-qty mono">120 / 150 pcs</span></div>
-            <div class="stock-bar"><i style="width:80%"></i></div>
-          </li>
-          <li>
-            <div class="stock-item-head"><span class="stock-name">Tisu wajah</span><span class="stock-qty mono">35 / 60 pcs</span></div>
-            <div class="stock-bar"><i style="width:58%"></i></div>
-          </li>
-        </ul>
-        <figcaption>Contoh pemantauan stok — item di bawah batas minimum otomatis disorot amber.</figcaption>
-      </figure>
-      <div>
-        <p class="pillar-tag">Pilar kedua · Stok</p>
-        <h3>Angka di rak dan di sistem, <em>tetap sama.</em></h3>
-        <p>Stok berkurang otomatis setiap transaksi tanpa kasir perlu mengingat apa pun. Saat persediaan mendekati batas minimum, pemilik tahu lebih dulu — sebelum pelanggan mendapati rak kosong.</p>
-      </div>
-    </article>
-
-    <article class="pillar pillar--success">
-      <figure class="pillar-visual" role="img" aria-label="Contoh laporan harian Kasirly: grafik batang penjualan tujuh hari dengan puncak di hari Sabtu, penjualan hari ini Rp2.450.000, produk terlaris Minyak goreng 2 L, dan 1 produk perlu restock">
-        <div class="report-chart" aria-hidden="true">
-          <i style="height:38%"></i>
-          <i style="height:52%"></i>
-          <i style="height:45%"></i>
-          <i style="height:64%"></i>
-          <i style="height:58%"></i>
-          <i class="hot" style="height:95%"></i>
-          <i style="height:72%"></i>
-        </div>
-        <div class="report-days" aria-hidden="true">
-          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
-        </div>
-        <dl class="report-rows" aria-hidden="true">
-          <div><dt>Penjualan hari ini (contoh)</dt><dd class="mono">Rp2.450.000</dd></div>
-          <div><dt>Produk terlaris</dt><dd>Minyak goreng 2 L</dd></div>
-          <div><dt>Stok perlu restock</dt><dd class="is-warn mono">1 produk</dd></div>
-        </dl>
-        <figcaption>Contoh ringkasan laporan — angka bersifat ilustratif.</figcaption>
-      </figure>
-      <div>
-        <p class="pillar-tag">Pilar ketiga · Laporan</p>
-        <h3>Hari ini terbaca, <em>tanpa menunggu malam.</em></h3>
-        <p>Omzet hari ini, produk terlaris, dan daftar restock tersusun otomatis dari transaksi yang sudah masuk. Pemilik membaca performa toko dari data nyata, bukan sekadar perkiraan.</p>
-      </div>
-    </article>
-  </section>
-
-  <section class="wrap section" id="fitur">
-    <div class="feature-card">
-      <div class="section-head">
-        <p class="eyebrow">Peran teknologi</p>
-        <h2>Satu sistem operasi toko, <em>yang saling terhubung.</em></h2>
-        <p>Dari meja kasir hingga ringkasan pemilik, setiap bagian membaca satu sumber data yang sama. Teknologi mengurangi kerja ulang — bukan menambah beban baru.</p>
-      </div>
-      <ol class="role-list">
-        <li><span class="no mono">01</span><h3>Melayani antrean lebih cepat</h3><p>Produk dipilih dari katalog dengan harga dan stok akurat sehingga transaksi selesai dalam hitungan detik.</p></li>
-        <li><span class="no mono">02</span><h3>Merawat katalog dari satu pintu</h3><p>Kategori dan harga diatur terpusat lalu langsung dipakai kasir tanpa mengganggu transaksi yang sedang berjalan.</p></li>
-        <li><span class="no mono">03</span><h3>Merencanakan restock tepat waktu</h3><p>Barang yang menipis terlihat sebelum benar-benar habis sehingga pengadaan bisa dijadwalkan lebih terukur.</p></li>
-        <li><span class="no mono">04</span><h3>Menghapus catatan ganda</h3><p>Tidak ada lagi buku terpisah untuk penjualan, stok, dan rekap harian. Satu arsip digital bisa ditelusuri kapan saja.</p></li>
-        <li><span class="no mono">05</span><h3>Menjawab pertanyaan rutin</h3><p>Asisten chat di pojok layar membantu cek produk terlaris, harga, stok, dan cara bayar — lengkap dengan jalur langsung ke WhatsApp.</p></li>
-        <li><span class="no mono">06</span><h3>Mengubah data menjadi konteks</h3><p>Dashboard merangkum penjualan dan tren produk dalam tampilan yang mudah dipahami, bukan deretan angka mentah.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="wrap section" id="tahapan">
-    <div class="section-head">
-      <p class="eyebrow">Tahapan pengembangan</p>
-      <h2>Bagaimana Kasirly dibangun. <em>Tahap demi tahap.</em></h2>
-      <p>Ini adalah perjalanan pengembangan proyek portofolio — dari fondasi layar kasir hingga demo publik yang bisa langsung diuji.</p>
-    </div>
-
-    <ol class="timeline">
-      <li class="stage">
-        <span class="stage-label">Tahap pertama</span>
-        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
-        <div class="stage-content">
-          <h3>Fondasi POS</h3>
-          <p>Layar kasir, katalog produk, keranjang belanja, dan pembayaran tunai — inti yang memungkinkan toko mencatat transaksi secara digital.</p>
-        </div>
-      </li>
-      <li class="stage">
-        <span class="stage-label">Tahap kedua</span>
-        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
-        <div class="stage-content">
-          <h3>Stok &amp; laporan</h3>
-          <p>Pengurangan stok otomatis di setiap transaksi, lalu laporan harian dan daftar produk terlaris tersusun dari basis data yang sama.</p>
-        </div>
-      </li>
-      <li class="stage">
-        <span class="stage-label">Tahap ketiga</span>
-        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
-        <div class="stage-content">
-          <h3>Asisten chat</h3>
-          <p>Widget chat menjawab pertanyaan umum seputar produk, harga, dan pembayaran, melengkapi bantuan langsung via WhatsApp.</p>
-        </div>
-      </li>
-      <li class="stage is-current">
-        <span class="stage-label">Tahap keempat</span>
-        <span class="stage-rail" aria-hidden="true"><span class="stage-dot"></span><span class="stage-line"></span></span>
-        <div class="stage-content">
-          <h3>Demo publik</h3>
-          <p>Demo dibuka untuk dicoba dengan katalog 1.000 produk contoh dan 1.000.000 transaksi contoh agar laporan dapat diuji pada skala yang terasa nyata.</p>
-        </div>
-      </li>
-    </ol>
-
-    <div class="cta-band">
-      <div>
-        <h2>Siap mencoba Kasirly? <em>Masuk dan jelajahi.</em></h2>
-        <p>Masuk ke dashboard demo untuk melihat alur kasir, stok, dan laporan secara langsung.</p>
-      </div>
-      <a class="btn" href="#masuk">Masuk ke Kasirly</a>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="wrap footer-inner">
-    <div>© 2026 Kasirly · Aplikasi kasir POS modern.</div>
-    <nav aria-label="Navigasi footer">
-      <a href="#pilar">Pilar</a>
-      <a href="#fitur">Fitur</a>
-      <a href="#tahapan">Tahapan</a>
-      <a data-wa-link href="https://wa.me/6281358785835?text=Halo%2C%20saya%20butuh%20bantuan%20dengan%20Kasirly" target="_blank" rel="noopener noreferrer">Bantuan via WhatsApp</a>
-    </nav>
-  </div>
-</footer>
-
-<script>
-  const API_BASE = (window.location.hostname.endsWith("github.io") || window.location.hostname === "vikysimbohportofolio.my.id") ? "https://projectportofolio-production.up.railway.app" : "";
-  document.getElementById("backendLoginLink").href = API_BASE + "/login";
-  document.getElementById("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const errorEl = document.getElementById("loginError");
-    const button = document.getElementById("loginButton");
-    errorEl.style.display = "none";
-    button.disabled = true;
-    button.textContent = "Memproses...";
-    try {
-      const res = await fetch(API_BASE + "/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          username: document.getElementById("username").value.trim(),
-          password: document.getElementById("password").value,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Login gagal");
-      window.location.assign("/app.html");
-    } catch (err) {
-      const msg = (err.name === "TypeError")
-        ? "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
-        : (err.message || "Login gagal. Silakan coba lagi.");
-      errorEl.textContent = msg;
-      errorEl.style.display = "block";
-      button.disabled = false;
-      button.textContent = "Masuk";
-    }
-  });
-</script>
-<!-- Widget chat Asisten Kasirly -->
-<button class="chat-fab" id="chatFab" type="button" aria-label="Buka chat bantuan Kasirly" aria-expanded="false" aria-controls="chatPanel">
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-</button>
-<section class="chat-panel" id="chatPanel" aria-label="Chat Asisten Kasirly" hidden>
-  <header class="chat-header">
-    <div><strong>Asisten Kasirly</strong><span>Online · balas otomatis</span></div>
-    <button type="button" class="chat-close" id="chatClose" aria-label="Tutup chat">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-    </button>
-  </header>
-  <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-  <div class="chat-chips" id="chatChips">
-    <button type="button" data-msg="Apa produk terlaris?">Produk terlaris</button>
-    <button type="button" data-msg="Cek harga produk">Cek harga produk</button>
-    <button type="button" data-msg="Bagaimana cara pembayaran?">Cara pembayaran</button>
-    <button type="button" data-wa="1">Hubungi WhatsApp</button>
-  </div>
-  <form class="chat-input-row" id="chatForm">
-    <input id="chatInput" type="text" placeholder="Tulis pertanyaan..." aria-label="Tulis pertanyaan untuk asisten" maxlength="500" autocomplete="off" />
-    <button type="submit" id="chatSend" aria-label="Kirim pesan">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-    </button>
-  </form>
-</section>
-
-<script>
-(function () {
-  // Konfigurasi terpusat (ubah WA_NUMBER di satu tempat saja jika perlu)
-  const WA_NUMBER = "6281358785835";
-  const WA_URL = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Halo, saya butuh bantuan dengan Kasirly");
-
-  // Sinkronisasi seluruh tautan WhatsApp, termasuk demo dan reset sandi.
-  // Nomor diganti dari WA_NUMBER; teks pesan tiap tautan dipertahankan.
-  document.querySelectorAll("[data-wa-link], [data-wa-demo], [data-wa-reset]").forEach(function (el) {
-    try {
-      const url = new URL(el.href);
-      url.protocol = "https:";
-      url.hostname = "wa.me";
-      url.pathname = "/" + WA_NUMBER;
-      el.href = url.toString();
-    } catch (error) {
-      el.href = WA_URL;
-    }
-  });
-
-  var fab = document.getElementById("chatFab");
-  var panel = document.getElementById("chatPanel");
-  var messagesEl = document.getElementById("chatMessages");
-  var form = document.getElementById("chatForm");
-  var input = document.getElementById("chatInput");
-  var sendBtn = document.getElementById("chatSend");
-  var greeted = false;
-
-  function appendTextWithLinks(el, text) {
-    // Bangun DOM aman: teks selalu lewat createTextNode (tanpa innerHTML),
-    // tautan hanya untuk URL http/https yang valid.
-    var urlRe = /https?:\/\/[^\s<>"']+/g;
-    var last = 0;
-    var match;
-    while ((match = urlRe.exec(text)) !== null) {
-      var raw = match[0];
-      var url = raw.replace(/[.,;:!?)]+$/, "");
-      if (match.index > last) el.appendChild(document.createTextNode(text.slice(last, match.index)));
-      var parsed = null;
-      try { parsed = new URL(url); } catch (e) { parsed = null; }
-      if (parsed && (parsed.protocol === "https:" || parsed.protocol === "http:")) {
-        var a = document.createElement("a");
-        a.href = parsed.href;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = url;
-        el.appendChild(a);
-      } else {
-        el.appendChild(document.createTextNode(url));
-      }
-      var trailing = raw.slice(url.length);
-      if (trailing) el.appendChild(document.createTextNode(trailing));
-      last = match.index + raw.length;
-    }
-    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
-  }
-  function addMessage(role, text) {
-    var div = document.createElement("div");
-    div.className = "chat-msg " + role;
-    appendTextWithLinks(div, String(text));
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    return div;
-  }
-  function toggleChat(forceOpen) {
-    const shouldOpen = (typeof forceOpen === "boolean") ? forceOpen : panel.hidden;
-    panel.hidden = !shouldOpen;
-    fab.setAttribute("aria-expanded", String(shouldOpen));
-    if (shouldOpen) {
-      if (!greeted) {
-        greeted = true;
-        addMessage("bot", "Halo! Saya Asisten Kasirly. Tanyakan soal produk terlaris, harga dan stok, atau cara pembayaran — atau pilih salah satu tombol di bawah.");
-      }
-      input.focus();
-    }
-  }
-
-  fab.addEventListener("click", function () { toggleChat(); });
-  document.getElementById("chatClose").addEventListener("click", function () { toggleChat(false); });
-  document.getElementById("chatChips").addEventListener("click", function (e) {
-    var btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.getAttribute("data-wa")) { window.open(WA_URL, "_blank", "noopener,noreferrer"); return; }
-    sendMessage(btn.getAttribute("data-msg"));
-  });
-  async function sendMessage(text) {
-    var message = (text || "").trim();
-    if (!message) return;
-    addMessage("user", message);
-    input.value = "";
-    input.disabled = true;
-    sendBtn.disabled = true;
-    var typing = addMessage("bot typing", "Mengetik...");
-    try {
-      var res = await fetch(API_BASE + "/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: message }),
-      });
-      var data = await res.json().catch(function () { return {}; });
-      typing.remove();
-      if (!res.ok) throw new Error(data.error || "Server tidak merespons.");
-      addMessage("bot", data.reply || "Maaf, saya tidak bisa menjawab saat ini.");
-    } catch (err) {
-      typing.remove();
-      addMessage("bot", "Maaf, saya tidak bisa terhubung ke server saat ini. Silakan hubungi kami via WhatsApp: https://wa.me/" + WA_NUMBER);
-    }
-    input.disabled = false;
-    sendBtn.disabled = false;
-    input.focus();
-  }
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    sendMessage(input.value);
-  });
-})();
-</script>
-</body>
-</html>
+<!DOCTYPE html><html lang="id"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/tokopintar/_next/static/chunks/0bzmn4vu9-007.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/tokopintar/_next/static/chunks/28b7ra3gfhrb3.js"/><script src="/tokopintar/_next/static/chunks/2gw1x3-c1ojow.js" async=""></script><script src="/tokopintar/_next/static/chunks/2td_onjfzo2et.js" async=""></script><script src="/tokopintar/_next/static/chunks/turbopack-09qbtbr_-2784.js" async=""></script><script src="/tokopintar/_next/static/chunks/2169sq3eckg4c.js" async=""></script><script src="/tokopintar/_next/static/chunks/2igl5gd4gz5zu.js" async=""></script><link rel="preload" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@100..900&amp;family=Rethink+Sans:wght@400..800&amp;display=swap" as="style"/><meta name="theme-color" content="#e4f2e3"/><title>Kasirly — Rak yang bilang duluan sebelum kosong.</title><meta name="description" content="Kasirly adalah aplikasi POS untuk toko umum: kasir, stok, peringatan menipis, daftar belanja ulang, struk, dan laporan dalam satu tempat."/><link rel="author" href="https://lndev.me"/><meta name="author" content="LN"/><meta name="keywords" content="shadcn pages,shadcn templates,shadcn/ui landing page,Next.js landing page template,Tailwind CSS landing page,free landing page template,open source"/><meta name="creator" content="LN"/><meta name="publisher" content="Shadcn Pages"/><link rel="icon" href="/tokopintar/icon.svg?icon.3lc8mcva8g821.svg" sizes="any" type="image/svg+xml"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/><link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@100..900&amp;family=Rethink+Sans:wght@400..800&amp;display=swap" rel="stylesheet"/><style>:root{--font-sans:"Rethink Sans";--font-mono:"Chivo Mono"}</style><script src="/tokopintar/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><a class="skip" href="#main">Lewati ke konten</a><div class="bars" aria-hidden="true"></div><div class="shell"><aside class="side" style="opacity:0;filter:blur(8px);transform:translateX(-18px)"><a href="#top" class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"></rect><path d="M6.5 7.6h11M6.5 12h11M6.5 16.4h11" stroke="var(--side)" stroke-width="1.9" stroke-linecap="round"></path><rect x="8.2" y="8.7" width="3.4" height="3.3" rx="1" fill="var(--butter)"></rect><rect x="13" y="13.1" width="3.4" height="3.3" rx="1" fill="var(--leaf-2)"></rect></svg> Kasirly</a><p class="shop"><span class="shop-icon"></span><span><b>Toko Berkah</b><small>Toko umum · contoh data demo</small></span><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevrons-up-down" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></p><button type="button" class="find"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg> <span>Cari</span> <kbd class="mono">⌘K</kbd></button><nav class="side-nav" aria-label="Utama"><a href="#top" aria-current="true"><span class="side-pill" aria-hidden="true"></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span>Ringkasan</span></a><a href="#stock"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg><span>Stok</span><b class="mono" data-tone="warn">3</b></a><a href="#orders"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg><span>Belanja ulang</span><b class="mono">2</b></a><a href="#how"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg><span>Cara kerja</span></a><a href="#pricing"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"></circle></svg><span>Mulai</span></a><a href="#faq"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-question-mark lucide-help-circle lucide-circle-help" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg><span>FAQ</span></a></nav><div class="side-group"><p>Rak</p><button type="button" aria-pressed="false"><i data-shelf="Sembako"></i> <span>Sembako</span> <b class="mono">3</b></button><button type="button" aria-pressed="false"><i data-shelf="Rumah tangga"></i> <span>Rumah tangga</span> <b class="mono">2</b></button><button type="button" aria-pressed="false"><i data-shelf="Minuman &amp; camilan"></i> <span>Minuman &amp; camilan</span> <b class="mono">3</b></button></div><div class="side-card"><p><b>Coba demo Kasirly</b><span>Lihat kasir, stok, struk, dan laporan dalam satu layar.</span></p><button type="button" tabindex="0" data-slot="button" class="ui-button button button-sm">Buka demo <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button><button type="button" class="text-button">Tanya via WhatsApp</button></div></aside><main id="main" class="main"><section class="hero" id="top"><div class="hero-head"><div><p class="crumbs" style="opacity:0;filter:blur(10px);transform:translateY(16px)">Toko Berkah <i>/</i> <b>Ringkasan</b> <span class="mono">Contoh data demo</span></p><h1 style="opacity:0;filter:blur(10px);transform:translateY(16px)">Rak yang bilang duluan <em>sebelum kosong.</em></h1></div><div class="hero-side" style="opacity:0;filter:blur(10px);transform:translateY(16px)"><p>Kasirly membantu toko umum mencatat penjualan, melihat stok yang menipis, menyiapkan daftar belanja ulang, dan mencetak struk tanpa spreadsheet terpisah.</p><div class="hero-actions"><button type="button" tabindex="0" data-slot="button" class="ui-button button">Buka demo Kasirly <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button><div class="seg" role="group" aria-label="Simulasi hari"><button type="button" aria-pressed="true"><span class="pill" aria-hidden="true"></span><span>Hari biasa</span></button><button type="button" aria-pressed="false"><span>Akhir pekan ramai</span></button></div></div></div></div><dl class="kpis" style="opacity:0;filter:blur(10px);transform:translateY(16px)"><div><dt>Stok menipis</dt><dd data-tone="warn"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="3"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">3</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>3</span></number-flow-react></dd><p><b>perlu dibeli</b></p><span class="spark" data-tone="warn" aria-hidden="true"><i style="height:100%"></i><i style="height:88.88888888888889%"></i><i style="height:100%"></i><i style="height:77.77777777777779%"></i><i style="height:77.77777777777779%"></i><i style="height:66.66666666666666%"></i><i style="height:55.55555555555556%"></i><i style="height:66.66666666666666%"></i><i style="height:44.44444444444444%"></i><i style="height:44.44444444444444%"></i><i style="height:33.33333333333333%"></i><i style="height:33.33333333333333%"></i></span></div><div><dt>Cakupan stok</dt><dd><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="4.5"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">4</span></span><span part="fraction"><span class="symbol" part="symbol decimal">.</span><span class="digit" part="digit fraction-digit">5</span></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>4.5</span></number-flow-react></dd><p><b>target 7 hari</b></p><span class="spark" aria-hidden="true"><i style="height:60.60606060606061%"></i><i style="height:66.66666666666667%"></i><i style="height:63.63636363636365%"></i><i style="height:75.75757575757575%"></i><i style="height:78.7878787878788%"></i><i style="height:84.84848484848484%"></i><i style="height:83.33333333333334%"></i><i style="height:90.90909090909092%"></i><i style="height:93.93939393939394%"></i><i style="height:92.42424242424242%"></i><i style="height:100%"></i><i style="height:68.26039070357253%"></i></span></div><div><dt>Rak kosong</dt><dd>1</dd><p><b class="good">−13</b> dalam 12 minggu</p><span class="spark" aria-hidden="true"><i style="height:100%"></i><i style="height:85.71428571428571%"></i><i style="height:92.85714285714286%"></i><i style="height:71.42857142857143%"></i><i style="height:57.14285714285714%"></i><i style="height:50%"></i><i style="height:35.714285714285715%"></i><i style="height:28.57142857142857%"></i><i style="height:35.714285714285715%"></i><i style="height:21.428571428571427%"></i><i style="height:14.285714285714285%"></i><i style="height:8%"></i></span></div><div><dt>Barang terbuang</dt><dd>Rp64 rb</dd><p><b class="good">−38%</b> contoh demo</p><span class="spark" aria-hidden="true"><i style="height:100%"></i><i style="height:90.9090909090909%"></i><i style="height:90.9090909090909%"></i><i style="height:81.81818181818183%"></i><i style="height:81.81818181818183%"></i><i style="height:72.72727272727273%"></i><i style="height:72.72727272727273%"></i><i style="height:63.63636363636363%"></i><i style="height:63.63636363636363%"></i><i style="height:54.54545454545454%"></i><i style="height:54.54545454545454%"></i><i style="height:45.45454545454545%"></i></span></div></dl><div class="hero-grid"><article class="panel panel-chart" style="opacity:0;filter:blur(10px);transform:translateY(16px)"><header><h2>Produk tersedia</h2><p>12 minggu terakhir · contoh</p><span class="badge">Contoh demo</span></header><p class="chart-big">99.2% <span class="good">+8.0</span> <small>sejak minggu 35</small></p><div class="chart"><svg viewBox="0 0 640 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fill" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f2b84b" stop-opacity="0.2"></stop><stop offset="1" stop-color="#2f9e5b" stop-opacity="0.42"></stop></linearGradient><linearGradient id="stroke" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e0a52f"></stop><stop offset="1" stop-color="#2f9e5b"></stop></linearGradient></defs><path d="M0,159.99999999999994 C29.090909090909093,159.99999999999994 29.090909090909093,145.45454545454547 58.18181818181819,145.45454545454547 C87.27272727272728,145.45454545454547 87.27272727272728,156.36363636363626 116.36363636363637,156.36363636363626 C145.45454545454544,156.36363636363626 145.45454545454544,125.45454545454557 174.54545454545453,125.45454545454557 C203.63636363636363,125.45454545454557 203.63636363636363,98.18181818181829 232.72727272727275,98.18181818181829 C261.8181818181818,98.18181818181829 261.8181818181818,87.27272727272721 290.9090909090909,87.27272727272721 C320,87.27272727272721 320,65.45454545454535 349.09090909090907,65.45454545454535 C378.18181818181813,65.45454545454535 378.18181818181813,54.54545454545453 407.27272727272725,54.54545454545453 C436.3636363636364,54.54545454545453 436.3636363636364,61.81818181818193 465.4545454545455,61.81818181818193 C494.54545454545456,61.81818181818193 494.54545454545456,40.00000000000006 523.6363636363636,40.00000000000006 C552.7272727272727,40.00000000000006 552.7272727272727,25.454545454545553 581.8181818181818,25.454545454545553 C610.9090909090909,25.454545454545553 610.9090909090909,14.545454545454476 640,14.545454545454476 L640,200 L0,200 Z" fill="url(#fill)"></path><path d="M0,159.99999999999994 C29.090909090909093,159.99999999999994 29.090909090909093,145.45454545454547 58.18181818181819,145.45454545454547 C87.27272727272728,145.45454545454547 87.27272727272728,156.36363636363626 116.36363636363637,156.36363636363626 C145.45454545454544,156.36363636363626 145.45454545454544,125.45454545454557 174.54545454545453,125.45454545454557 C203.63636363636363,125.45454545454557 203.63636363636363,98.18181818181829 232.72727272727275,98.18181818181829 C261.8181818181818,98.18181818181829 261.8181818181818,87.27272727272721 290.9090909090909,87.27272727272721 C320,87.27272727272721 320,65.45454545454535 349.09090909090907,65.45454545454535 C378.18181818181813,65.45454545454535 378.18181818181813,54.54545454545453 407.27272727272725,54.54545454545453 C436.3636363636364,54.54545454545453 436.3636363636364,61.81818181818193 465.4545454545455,61.81818181818193 C494.54545454545456,61.81818181818193 494.54545454545456,40.00000000000006 523.6363636363636,40.00000000000006 C552.7272727272727,40.00000000000006 552.7272727272727,25.454545454545553 581.8181818181818,25.454545454545553 C610.9090909090909,25.454545454545553 610.9090909090909,14.545454545454476 640,14.545454545454476" fill="none" stroke="url(#stroke)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" stroke-dashoffset="0" stroke-dasharray="0 1"></path></svg><span class="chart-on" style="left:27.27272727272727%" aria-hidden="true"><b>Kasirly aktif</b></span><span class="chart-guide" style="left:100%" aria-hidden="true"></span><span class="chart-dot" style="left:100%;top:7.272727272727238%" aria-hidden="true"></span><p class="chart-tip" style="left:100%;top:7.272727272727238%" data-flip="true"><span>Minggu <!-- -->46</span><b>99.2<!-- -->% stok tersedia</b><span>1<!-- --> rak kosong</span></p><p class="chart-axis mono" aria-hidden="true"><span>Mg 35</span><span>Mg 38</span><span>Mg 41</span><span>Mg 44</span><span>Mg 46</span></p></div></article><article class="panel panel-order" data-applied="false" style="opacity:0;filter:blur(10px);transform:translateY(16px)"><header><h2>Daftar belanja ulang</h2><span class="badge">Periksa stok</span></header><div class="order"><p class="order-to"><b>Sembako utama</b><span class="mono">Contoh</span></p><p class="order-why">Tiga produk perlu dibeli sebelum stok habis.</p><ul><li style="opacity:1;height:auto"><span>Minyak goreng 2 L</span><b class="mono">+<number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="60"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">6</span><span class="digit" part="digit integer-digit">0</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>60</span></number-flow-react></b></li><li style="opacity:1;height:auto"><span>Gula pasir 1 kg</span><b class="mono">+<number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="36"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">3</span><span class="digit" part="digit integer-digit">6</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>36</span></number-flow-react></b></li><li style="opacity:1;height:auto"><span>Kopi sachet</span><b class="mono">+<number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="12"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">1</span><span class="digit" part="digit integer-digit">2</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>12</span></number-flow-react></b></li></ul><p class="order-total"><span>Perkiraan total</span><b><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="Rp 3.348.000"
+				><span part="left"><span class="symbol" part="symbol currency">Rp</span><span class="symbol" part="symbol literal"> </span></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">3</span><span class="symbol" part="symbol group">.</span><span class="digit" part="digit integer-digit">3</span><span class="digit" part="digit integer-digit">4</span><span class="digit" part="digit integer-digit">8</span><span class="symbol" part="symbol group">.</span><span class="digit" part="digit integer-digit">0</span><span class="digit" part="digit integer-digit">0</span><span class="digit" part="digit integer-digit">0</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>Rp 3.348.000</span></number-flow-react></b></p><div class="order-actions"><button type="button" tabindex="0" data-slot="button" class="ui-button button">Tandai daftar</button><p class="order-effect">Menipis <b>3</b> <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg> <b class="good">0</b></p></div></div></article></div></section><section class="panel block" id="stock"><header><h2>Stok</h2><p>8<!-- --> produk contoh </p><div class="seg" role="group" aria-label="Rak"><button type="button" aria-pressed="true"><span class="pill" aria-hidden="true"></span><span>Semua</span></button><button type="button" aria-pressed="false"><span>Sembako</span></button><button type="button" aria-pressed="false"><span>Rumah tangga</span></button><button type="button" aria-pressed="false"><span>Minuman &amp; camilan</span></button></div></header><div class="table" role="table" aria-label="Stok per produk"><div class="tr th" role="row"><span role="columnheader">Produk</span><span role="columnheader">Stok</span><span role="columnheader">Terjual/hari</span><span role="columnheader">Cakupan</span><span role="columnheader">Status</span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Sembako"></i><b>Minyak goreng 2 L</b><small class="mono">SB-0142</small></span><span role="cell" class="mono">14</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="9"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">9</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>9</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Menipis"><i style="width:15.555555555555555%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="1.6"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">1</span></span><span part="fraction"><span class="symbol" part="symbol decimal">.</span><span class="digit" part="digit fraction-digit">6</span></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>1.6</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Menipis">Menipis</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Sembako"></i><b>Gula pasir 1 kg</b><small class="mono">SB-0077</small></span><span role="cell" class="mono">22</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="8"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">8</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>8</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Menipis"><i style="width:27.500000000000004%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="2.8"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">2</span></span><span part="fraction"><span class="symbol" part="symbol decimal">.</span><span class="digit" part="digit fraction-digit">8</span></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>2.8</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Menipis">Menipis</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Sembako"></i><b>Beras 5 kg</b><small class="mono">SB-0191</small></span><span role="cell" class="mono">30</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="6"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">6</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>6</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Aman"><i style="width:50%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="5"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">5</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>5</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Aman">Aman</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Rumah tangga"></i><b>Sabun cuci piring</b><small class="mono">RT-0003</small></span><span role="cell" class="mono">6</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="11"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">1</span><span class="digit" part="digit integer-digit">1</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>11</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Harian"><i style="width:5.454545454545454%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="0.5"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">0</span></span><span part="fraction"><span class="symbol" part="symbol decimal">.</span><span class="digit" part="digit fraction-digit">5</span></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>0.5</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Harian">Harian</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Rumah tangga"></i><b>Tisu wajah</b><small class="mono">RT-0011</small></span><span role="cell" class="mono">12</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="14"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">1</span><span class="digit" part="digit integer-digit">4</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>14</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Harian"><i style="width:8.571428571428571%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="0.9"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">0</span></span><span part="fraction"><span class="symbol" part="symbol decimal">.</span><span class="digit" part="digit fraction-digit">9</span></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>0.9</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Harian">Harian</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Minuman &amp; camilan"></i><b>Kopi sachet</b><small class="mono">MC-0310</small></span><span role="cell" class="mono">9</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="3"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">3</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>3</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Menipis"><i style="width:30%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="3"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">3</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>3</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Menipis">Menipis</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Minuman &amp; camilan"></i><b>Teh celup</b><small class="mono">MC-0256</small></span><span role="cell" class="mono">18</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="2"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">2</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>2</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Aman"><i style="width:90%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="9"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">9</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>9</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Aman">Aman</span></span></div><div class="tr" role="row" style="opacity:1"><span role="cell" class="td-name"><i data-shelf="Minuman &amp; camilan"></i><b>Biskuit keluarga</b><small class="mono">MC-0418</small></span><span role="cell" class="mono">40</span><span role="cell" class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="3"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">3</span></span><span part="fraction"></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>3</span></number-flow-react></span><span role="cell" class="td-cover"><span class="cover" data-status="Aman"><i style="width:100%"></i></span><b class="mono"><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="13.3"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">1</span><span class="digit" part="digit integer-digit">3</span></span><span part="fraction"><span class="symbol" part="symbol decimal">.</span><span class="digit" part="digit fraction-digit">3</span></span></span
+				><span part="right"></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>13.3</span></number-flow-react> hari</b></span><span role="cell"><span class="status" data-status="Aman">Aman</span></span></div></div></section><section class="panel block" id="orders"><header><h2>Belanja ulang minggu ini</h2><p>Contoh jadwal belanja ulang toko</p></header><div class="orders"><p class="orders-days mono" aria-hidden="true"><span></span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></p><p class="orders-row"><span><b>Produk harian</b><small>Setiap pagi</small></span><i data-state="sent"></i><i data-state="sent"></i><i data-state="sent"></i><i data-state="sent"></i><i data-state="sent"></i><i data-state="sent"></i><i data-state="sent"></i></p><p class="orders-row"><span><b>Kebutuhan rumah tangga</b><small>Selasa</small></span><i></i><i data-state="sent"></i><i></i><i></i><i></i><i></i><i></i></p><p class="orders-row"><span><b>Sembako utama</b><small>Menunggu diperiksa</small></span><i></i><i></i><i></i><i data-state="draft"></i><i></i><i></i><i></i></p></div></section><section class="block" id="how"><div class="head"><p class="eyebrow mono">Cara kerja</p><h2>Dari kasir sampai rak, tanpa spreadsheet terpisah.</h2></div><ol class="steps"><li class="panel" style="opacity:0;transform:translateY(22px)"><span class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scan-barcode" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 7v10"></path><path d="M12 7v10"></path><path d="M17 7v10"></path></svg></span><span class="step-n mono">0<!-- -->1</span><h3>Catat penjualan di kasir</h3><p>Barang yang terjual langsung mengurangi stok. Kasir tidak perlu mencatat ulang di buku atau spreadsheet.</p></li><li class="panel" style="opacity:0;transform:translateY(22px)"><span class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg></span><span class="step-n mono">0<!-- -->2</span><h3>Lihat pola hari ramai</h3><p>Akhir pekan, tanggal gajian, dan hari biasa punya pola berbeda. Stok yang cepat habis terlihat sebelum rak kosong.</p></li><li class="panel" style="opacity:0;transform:translateY(22px)"><span class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></span><span class="step-n mono">0<!-- -->3</span><h3>Siapkan belanja ulang</h3><p>Produk menipis dirangkum menjadi daftar belanja ulang yang bisa diperiksa pemilik toko sebelum membeli.</p></li></ol><div class="bento"><article class="panel tile-wide"><div><h3>Kenali hari ramai tokomu</h3><p>Setiap produk punya pola penjualan sendiri. Kasirly membantu melihat barang yang cepat habis saat akhir pekan dan yang cukup dibeli lebih sedikit pada hari biasa.</p></div><div class="weekbars" aria-hidden="true"><span data-peak="false"><i style="height:42%"></i><small class="mono">Sen</small></span><span data-peak="false"><i style="height:38%"></i><small class="mono">Sel</small></span><span data-peak="false"><i style="height:44%"></i><small class="mono">Rab</small></span><span data-peak="false"><i style="height:51%"></i><small class="mono">Kam</small></span><span data-peak="false"><i style="height:58%"></i><small class="mono">Jum</small></span><span data-peak="true"><i style="height:96%"></i><small class="mono">Sab</small></span><span data-peak="false"><i style="height:61%"></i><small class="mono">Min</small></span></div></article><article class="panel tile-dark"><h3>Stok lebih terkendali</h3><p>Produk yang cepat habis terlihat lebih awal, sehingga belanja ulang bisa direncanakan sebelum rak kosong.</p><p class="tile-big"><b><span><number-flow-react><template shadowroot="open" shadowrootmode="open"
+			><style>:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) 0}.symbol{white-space:pre}</style
+			><span role="img" aria-label="0%"
+				><span part="left"></span><span part="number" class="number"
+					><span part="integer"><span class="digit" part="digit integer-digit">0</span></span><span part="fraction"></span></span
+				><span part="right"><span class="symbol" part="symbol suffix">%</span></span></span
+			></template
+		><style>:where(number-flow-react){line-height:1}number-flow-react > span{font-kerning:none;display:inline-block;padding:calc(round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px) * 2) 0}</style
+		><span>0%</span></number-flow-react></span></b><span>contoh penurunan barang terbuang</span></p></article></div></section><section class="block" id="pricing"><div class="head"><p class="eyebrow mono">Mulai</p><h2>Lihat dulu demonya, baru putuskan.</h2><p class="lede">Tidak ada harga paket yang ditampilkan di prototipe ini. Coba demo atau tanya langsung.</p></div><div class="plans"><article class="panel plan" data-featured="true"><p class="plan-name">Demo Kasirly</p><p class="price">Coba<!-- --> <span>lihat alurnya langsung</span></p><ul><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Kasir dan struk</li><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Stok dan peringatan menipis</li><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Laporan penjualan</li></ul><button type="button" tabindex="0" data-slot="button" class="ui-button button">Buka demo</button></article><article class="panel plan" data-featured="false"><p class="plan-name">Tanya dulu</p><p class="price">WhatsApp<!-- --> <span>ceritakan kebutuhan tokomu</span></p><ul><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Tanya fitur</li><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Tanya cara mulai</li><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Tanya penyesuaian toko</li></ul><button type="button" tabindex="0" data-slot="button" class="ui-button button button-outline">Chat WhatsApp</button></article><article class="panel plan" data-featured="false"><p class="plan-name">Portofolio</p><p class="price">Lihat<!-- --> <span>proyek lain Viky</span></p><ul><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Kasirly</li><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Analisis Risiko Kredit &amp; Fraud</li><li><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> <!-- -->Network Infrastruktur</li></ul><button type="button" tabindex="0" data-slot="button" class="ui-button button button-outline">Lihat portofolio</button></article></div></section><section class="block faq-grid" id="faq"><div class="head"><p class="eyebrow mono">FAQ</p><h2>Sering ditanyakan di meja kasir.</h2></div><div data-orientation="vertical" data-slot="accordion" class="ui-accordion"><div data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" data-slot="accordion-item" class="ui-accordion-item"><h3 data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" class="ui-accordion-header"><button type="button" data-orientation="vertical" data-hidden="" data-index="-1" tabindex="0" aria-expanded="false" id="base-ui-_R_6qdbtbH2_" data-slot="accordion-trigger" class="ui-accordion-trigger">Apakah Kasirly untuk toko umum?<span class="ui-accordion-icon" aria-hidden="true"></span></button></h3></div><div data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" data-slot="accordion-item" class="ui-accordion-item"><h3 data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" class="ui-accordion-header"><button type="button" data-orientation="vertical" data-hidden="" data-index="-1" tabindex="0" aria-expanded="false" id="base-ui-_R_aqdbtbH2_" data-slot="accordion-trigger" class="ui-accordion-trigger">Apakah stok berkurang otomatis?<span class="ui-accordion-icon" aria-hidden="true"></span></button></h3></div><div data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" data-slot="accordion-item" class="ui-accordion-item"><h3 data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" class="ui-accordion-header"><button type="button" data-orientation="vertical" data-hidden="" data-index="-1" tabindex="0" aria-expanded="false" id="base-ui-_R_eqdbtbH2_" data-slot="accordion-trigger" class="ui-accordion-trigger">Apakah daftar belanja ulang dikirim otomatis?<span class="ui-accordion-icon" aria-hidden="true"></span></button></h3></div><div data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" data-slot="accordion-item" class="ui-accordion-item"><h3 data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" class="ui-accordion-header"><button type="button" data-orientation="vertical" data-hidden="" data-index="-1" tabindex="0" aria-expanded="false" id="base-ui-_R_iqdbtbH2_" data-slot="accordion-trigger" class="ui-accordion-trigger">Apakah data di halaman ini data toko nyata?<span class="ui-accordion-icon" aria-hidden="true"></span></button></h3></div><div data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" data-slot="accordion-item" class="ui-accordion-item"><h3 data-orientation="vertical" data-hidden="" data-index="-1" data-closed="" class="ui-accordion-header"><button type="button" data-orientation="vertical" data-hidden="" data-index="-1" tabindex="0" aria-expanded="false" id="base-ui-_R_mqdbtbH2_" data-slot="accordion-trigger" class="ui-accordion-trigger">Bagaimana cara mencobanya?<span class="ui-accordion-icon" aria-hidden="true"></span></button></h3></div></div></section><footer class="panel footer"><div class="footer-lead"><h2>Jangan sampai pelanggan dengar “stoknya habis”.</h2><div><p>Buka demo Kasirly dan lihat alur kasir, stok, struk, serta laporan dalam satu tempat.</p><button type="button" tabindex="0" data-slot="button" class="ui-button button">Buka demo Kasirly <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div></div><p class="wordmark" aria-hidden="true"><span>Kasirly</span></p><p class="barcode mono" aria-hidden="true"><i></i> <span>5 012345 678900</span></p><nav class="footer-links" aria-label="Footer"><a href="#top">Ringkasan</a><a href="#stock">Stok</a><a href="#orders">Belanja ulang</a><a href="#how">Cara kerja</a><a href="#pricing">Mulai</a><a href="#faq">FAQ</a><a href="https://github.com/ln-dev7/landing-pages/tree/master/landing-pages/larder">Template asli <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://lndev.me/">Desain asli LN <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://lndev.mychariow.shop/prd_3cu1s0">Dukung proyek asli <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><div class="credit"><p>Kasirly<!-- --> memakai template Larder berlisensi MIT. <!-- -->Data toko pada halaman ini adalah contoh demo.</p><p>Desain dan kode template asli oleh <a href="https://lndev.me/">LN</a> · <a href="https://github.com/ln-dev7/landing-pages/tree/master/landing-pages/larder">Sumber template</a> ·<!-- --> <a href="https://lndev.mychariow.shop/prd_3cu1s0">Dukung proyek asli <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></p></div></footer></main></div><nav class="tabbar" aria-label="Bagian"><a href="#top" aria-current="true"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span>Ringkasan</span></a><a href="#stock"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg><span>Stok</span></a><a href="#orders"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg><span>Belanja ulang</span></a><a href="#pricing"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"></circle></svg><span>Mulai</span></a><button type="button"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Cari</span></button></nav><section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false" data-react-aria-top-layer="true"></section><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/28b7ra3gfhrb3.js","static/chunks/2gw1x3-c1ojow.js","static/chunks/2td_onjfzo2et.js"],"runtimeModuleIds":[22458]});</script><script src="/tokopintar/_next/static/chunks/28b7ra3gfhrb3.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/tokopintar/_next/static/chunks/2169sq3eckg4c.js\"\n3:I[12574,[\"$2\"],\"default\"]\n4:I[56757,[\"$2\"],\"default\"]\n6:\"/tokopintar/_next/static/chunks/2igl5gd4gz5zu.js\"\n7:I[41969,[\"$2\",\"$6\"],\"default\"]\n8:I[80198,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[80198,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[80198,[\"$2\"],\"$e\"]\n11:I[72325,[\"$2\"],\"default\",1]\n:HL[\"/tokopintar/_next/static/chunks/0bzmn4vu9-007.css\",\"style\"]\n:HL[\"https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@100..900\u0026family=Rethink+Sans:wght@400..800\u0026display=swap\",\"style\"]\n5:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[\"$\",\"$L7\",null,{}],[[\"$\",\"script\",\"script-0\",{\"src\":\"/tokopintar/_next/static/chunks/2igl5gd4gz5zu.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n0:{\"P\":null,\"c\":[\"\",\"\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/tokopintar/_next/static/chunks/0bzmn4vu9-007.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/tokopintar/_next/static/chunks/2169sq3eckg4c.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"id\",\"children\":[[\"$\",\"head\",null,{\"children\":[[\"$\",\"link\",null,{\"rel\":\"preconnect\",\"href\":\"https://fonts.googleapis.com\"}],[\"$\",\"link\",null,{\"rel\":\"preconnect\",\"href\":\"https://fonts.gstatic.com\",\"crossOrigin\":\"anonymous\"}],[\"$\",\"link\",null,{\"href\":\"https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@100..900\u0026family=Rethink+Sans:wght@400..800\u0026display=swap\",\"rel\":\"stylesheet\"}],[\"$\",\"style\",null,{\"children\":\":root{--font-sans:\\\"Rethink Sans\\\";--font-mono:\\\"Chivo Mono\\\"}\"}]]}],[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[\"$\",\"main\",null,{\"className\":\"lost\",\"children\":[[\"$\",\"p\",null,{\"className\":\"mono\",\"children\":\"404 · out of stock\"}],[\"$\",\"h1\",null,{\"children\":\"This shelf is empty.\"}],[\"$\",\"a\",null,{\"className\":\"ui-button button\",\"href\":\"/\",\"children\":\"Kembali ke Kasirly\"}]]}],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/tokopintar/_next/static/chunks/0bzmn4vu9-007.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"l\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"mjOUY9KxMZ36U8MtQ0SZ1\"}\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}],[\"$\",\"meta\",\"2\",{\"name\":\"theme-color\",\"content\":\"#e4f2e3\"}]]\n12:I[66270,[\"$2\"],\"IconMark\"]\na:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Kasirly — Rak yang bilang duluan sebelum kosong.\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Kasirly adalah aplikasi POS untuk toko umum: kasir, stok, peringatan menipis, daftar belanja ulang, struk, dan laporan dalam satu tempat.\"}],[\"$\",\"link\",\"2\",{\"rel\":\"author\",\"href\":\"https://lndev.me\"}],[\"$\",\"meta\",\"3\",{\"name\":\"author\",\"content\":\"LN\"}],[\"$\",\"meta\",\"4\",{\"name\":\"keywords\",\"content\":\"shadcn pages,shadcn templates,shadcn/ui landing page,Next.js landing page template,Tailwind CSS landing page,free landing page template,open source\"}],[\"$\",\"meta\",\"5\",{\"name\":\"creator\",\"content\":\"LN\"}],[\"$\",\"meta\",\"6\",{\"name\":\"publisher\",\"content\":\"Shadcn Pages\"}],[\"$\",\"link\",\"7\",{\"rel\":\"icon\",\"href\":\"/tokopintar/icon.svg?icon.3lc8mcva8g821.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"}],[\"$\",\"$L12\",\"8\",{}]]\n"])</script></body></html>
