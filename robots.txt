@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /tokopintar/masuk/
+Disallow: /app.html
+
+Sitemap: https://vikysimbohportofolio.my.id/sitemap.xml
